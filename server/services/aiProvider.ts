@@ -145,7 +145,7 @@ function searchCatalogForQuery(query: string): RecommendedProduct[] {
         c.name AS category_name, c.slug AS category_slug,
         pv.id AS variant_id, pv.size_label, pv.sale_price_paise, pv.mrp_paise,
         COALESCE(i.stock_quantity - i.reserved_quantity, 0) AS available_stock,
-        COALESCE(pi.image_url, '/images/prod-whey-mb.svg') AS image_url
+        COALESCE(pi.image_url, '/images/real/prod-whey-mb.webp') AS image_url
       FROM products p
       JOIN brands b ON b.id = p.brand_id
       JOIN categories c ON c.id = p.category_id

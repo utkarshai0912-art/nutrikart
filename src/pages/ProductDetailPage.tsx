@@ -152,7 +152,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         <div className="lg:col-span-6">
           <div
             onClick={() => setZoomed(!zoomed)}
-            className="relative bg-[#F6F7F5] border border-black/10 rounded-2xl aspect-square overflow-hidden cursor-zoom-in flex items-center justify-center"
+            className="relative bg-white border border-black/10 rounded-2xl aspect-square overflow-hidden cursor-zoom-in flex items-center justify-center ring-1 ring-inset ring-black/5"
           >
             <img
               src={primaryImage}

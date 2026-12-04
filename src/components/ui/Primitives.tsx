@@ -11,18 +11,18 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111315] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'inline-flex items-center justify-center gap-2 font-semibold tracking-tight transition-[transform,background-color,border-color,box-shadow,color] duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111315] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   const variants = {
-    primary: 'bg-[#111315] text-white hover:bg-[#1A1D21]',
-    secondary: 'bg-white text-[#111315] border border-[#111315]/15 hover:border-[#111315]',
-    lime: 'bg-[#C6F36B] text-[#111315] hover:bg-[#b8e858]',
+    primary: 'bg-[#111315] text-white hover:bg-[#1A1D21] shadow-xs',
+    secondary: 'bg-white text-[#111315] border border-black/15 hover:border-[#111315] hover:bg-[#F6F7F5]',
+    lime: 'bg-[#C6F36B] text-[#111315] hover:bg-[#b8e858] shadow-xs',
     ghost: 'bg-transparent text-[#111315] hover:bg-[#F6F7F5]',
     danger: 'bg-red-600 text-white hover:bg-red-700',
   };
   const sizes = {
-    sm: 'text-xs px-3 py-1.5 rounded-lg',
-    md: 'text-sm px-4 py-2.5 rounded-lg',
-    lg: 'text-sm px-6 py-3.5 rounded-xl',
+    sm: 'text-xs px-3.5 py-2 rounded-lg min-h-[36px]',
+    md: 'text-sm px-4 py-2.5 rounded-xl min-h-[42px]',
+    lg: 'text-sm px-6 py-3.5 rounded-xl min-h-[48px]',
   };
 
   return (
@@ -51,7 +51,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold tracking-tight ${tones[tone]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-tight tabular-nums ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -59,5 +59,5 @@ export function Badge({
 }
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse bg-neutral-200/80 rounded-lg ${className}`} />;
+  return <div className={`animate-pulse bg-neutral-200/80 rounded-xl ${className}`} />;
 }

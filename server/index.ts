@@ -77,11 +77,18 @@ export function createApp() {
     if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) {
       const origin = req.headers.origin;
       if (origin) {
+        const reqHost = req.headers.host || '';
+        const sameOriginHttp = `http://${reqHost}`;
+        const sameOriginHttps = `https://${reqHost}`;
         const allowed = new Set([
+          sameOriginHttp,
+          sameOriginHttps,
           config.clientUrl,
           config.appUrl,
           'http://localhost:5173',
           'http://localhost:3001',
+          'http://127.0.0.1:5173',
+          'http://127.0.0.1:3001',
         ]);
         if (!allowed.has(origin)) {
           res.status(403).json({ error: 'Cross-site request origin blocked.' });
@@ -196,7 +203,12 @@ export function createApp() {
       express.static(publicDir, {
         maxAge: '1d',
         setHeaders: (res, filePath) => {
-          if (filePath.endsWith('.svg') || filePath.endsWith('.png')) {
+          if (
+            filePath.endsWith('.webp') ||
+            filePath.endsWith('.svg') ||
+            filePath.endsWith('.png') ||
+            filePath.endsWith('.jpg')
+          ) {
             res.setHeader('Cache-Control', 'public, max-age=86400');
           }
         },

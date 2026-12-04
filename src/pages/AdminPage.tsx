@@ -62,12 +62,16 @@ const SECTIONS: Array<{ id: AdminSection; label: string; icon: React.ComponentTy
 ];
 
 export function AdminPage() {
-  const { user, hasStaffAccess, hasRole } = useAuth();
-  const { navigate } = useRouter();
+  const { user, hasStaffAccess, hasRole, login, logout } = useAuth();
   const [section, setSection] = useState<AdminSection>('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hasStaffAccount, setHasStaffAccount] = useState<boolean | null>(null);
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   const [overview, setOverview] = useState<{
     metrics: {
@@ -254,19 +258,122 @@ export function AdminPage() {
   useEffect(() => {
     if (hasStaffAccess) {
       void loadSectionData(section);
+    } else {
+      apiFetch<{ hasStaffAccount: boolean }>('/api/auth/admin-status')
+        .then((d) => setHasStaffAccount(d.hasStaffAccount))
+        .catch(() => setHasStaffAccount(null));
     }
   }, [section, hasStaffAccess]);
 
+  const handleStaffLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setSigningIn(true);
+    try {
+      const loggedIn = await login(staffEmail, staffPassword);
+      const staff = loggedIn.roles.some((r) =>
+        ['super_admin', 'admin', 'crm_staff', 'order_manager'].includes(r)
+      );
+      if (!staff) {
+        setLoginError(
+          `Signed in as ${loggedIn.email} (${loggedIn.roles.join(', ')}), which does not have Admin/Staff permissions.`
+        );
+      }
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Sign-in failed');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
   if (!user || !hasStaffAccess) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-20 text-center space-y-4">
-        <Shield className="w-10 h-10 mx-auto text-[#111315]" />
-        <h1 className="text-2xl font-display font-bold">Staff Authorization Required</h1>
-        <p className="text-sm text-[#8B9098]">
-          This route is restricted to verified NutriKart administrators, CRM staff, and order
-          managers.
-        </p>
-        <Button onClick={() => navigate('/login')}>Sign In</Button>
+      <div className="min-h-[75vh] bg-[#F6F7F5] flex items-center justify-center px-4 py-16">
+        <div className="w-full max-w-md bg-white border border-black/15 rounded-2xl p-7 sm:p-8 shadow-sm space-y-6">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-[#111315] text-[#C6F36B] flex items-center justify-center">
+              <Shield className="w-5 h-5" />
+            </span>
+            <div>
+              <h1 className="text-xl font-display font-bold text-[#111315]">
+                NutriKart Staff &amp; Admin Portal
+              </h1>
+              <p className="text-xs text-[#525860]">
+                Role-based access for Admin, CRM Staff &amp; Order Managers
+              </p>
+            </div>
+          </div>
+
+          {user && !hasStaffAccess ? (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-3 text-xs text-amber-950">
+              <p>
+                You are currently signed in as <strong>{user.email}</strong> (role:{' '}
+                <code>{user.roles.join(', ')}</code>). Customer accounts cannot access the Admin
+                Console.
+              </p>
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full"
+                onClick={async () => {
+                  await logout();
+                  setLoginError(null);
+                }}
+              >
+                Sign Out &amp; Switch to Staff Account
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleStaffLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#111315] mb-1">
+                  Staff Email
+                </label>
+                <input
+                  required
+                  type="email"
+                  value={staffEmail}
+                  onChange={(e) => setStaffEmail(e.target.value)}
+                  placeholder="admin@nutrikart.co.in"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#111315] mb-1">
+                  Password
+                </label>
+                <input
+                  required
+                  type="password"
+                  value={staffPassword}
+                  onChange={(e) => setStaffPassword(e.target.value)}
+                  placeholder="Enter staff password"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl"
+                />
+              </div>
+              {loginError && (
+                <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">
+                  {loginError}
+                </p>
+              )}
+              <Button type="submit" size="lg" className="w-full" disabled={signingIn}>
+                {signingIn ? 'Verifying...' : 'Sign In to Admin Console'}
+              </Button>
+            </form>
+          )}
+
+          {hasStaffAccount === false && (
+            <div className="p-3.5 rounded-xl bg-[#111315] text-white text-[11px] space-y-1.5">
+              <p className="font-bold text-[#C6F36B]">First-Time Setup Required</p>
+              <p className="text-neutral-300">
+                No staff account has been provisioned yet. Run this command in your terminal:
+              </p>
+              <code className="block bg-[#1A1D21] p-2 rounded text-[10px] overflow-x-auto">
+                PROVISION_ADMIN_EMAIL=admin@nutrikart.co.in PROVISION_ADMIN_PASSWORD=YourStrongPass123 npm run provision:admin
+              </code>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -291,8 +398,8 @@ export function AdminPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-[#C6F36B]">
             Operations Console
           </p>
-          <p className="text-xs text-[#8B9098] mt-1 truncate">{user.email}</p>
-          <p className="text-[11px] text-neutral-400">{user.roles.join(', ')}</p>
+          <p className="text-xs text-[#B2B8C2] mt-1 truncate">{user.email}</p>
+          <p className="text-[11px] text-neutral-300">{user.roles.join(', ')}</p>
         </div>
 
         {SECTIONS.map((s) => {
@@ -336,7 +443,7 @@ export function AdminPage() {
         {section === 'overview' && overview && (
           <div className="space-y-6">
             <h1 className="text-2xl font-display font-bold">Executive Overview</h1>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
               {[
                 ['Total Revenue', formatInr(overview.metrics.totalRevenuePaise)],
                 ['Total Orders', String(overview.metrics.totalOrders)],
@@ -347,9 +454,9 @@ export function AdminPage() {
                 ['CRM Leads', String(overview.metrics.crm.totalLeads)],
                 ['Lead Conversion', `${overview.metrics.crm.conversionRate}%`],
               ].map(([label, val]) => (
-                <div key={label} className="bg-white p-4 rounded-xl border border-black/10">
-                  <p className="text-xs text-[#8B9098] font-medium">{label}</p>
-                  <p className="text-xl font-display font-bold mt-1">{val}</p>
+                <div key={label} className="bg-white p-4 rounded-xl border border-black/10 shadow-2xs">
+                  <p className="text-xs text-[#525860] font-medium">{label}</p>
+                  <p className="text-xl font-display font-bold mt-1 text-[#111315]">{val}</p>
                 </div>
               ))}
             </div>
@@ -358,14 +465,14 @@ export function AdminPage() {
               <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3">
                 <h2 className="font-display font-bold text-base">Recent Orders</h2>
                 {overview.recentOrders.length === 0 ? (
-                  <p className="text-xs text-[#8B9098]">No orders recorded yet.</p>
+                  <p className="text-xs text-[#525860]">No orders recorded yet.</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2 tabular-nums">
                     {overview.recentOrders.map((o) => (
                       <div key={o.id} className="flex items-center justify-between text-xs py-2 border-b border-black/5">
                         <div>
                           <p className="font-bold">{o.order_number}</p>
-                          <p className="text-[#8B9098]">{o.customer_name}</p>
+                          <p className="text-[#525860]">{o.customer_name}</p>
                         </div>
                         <div className="text-right">
                           <p className="font-bold">{formatInr(o.total_paise)}</p>
@@ -380,10 +487,10 @@ export function AdminPage() {
               <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3">
                 <h2 className="font-display font-bold text-base">Low-Stock Alerts</h2>
                 {overview.lowStockProducts.length === 0 ? (
-                  <p className="text-xs text-[#8B9098]">All variants above low-stock thresholds.</p>
+                  <p className="text-xs text-[#525860]">All variants above low-stock thresholds.</p>
                 ) : (
                   overview.lowStockProducts.map((item) => (
-                    <div key={item.variant_id} className="flex justify-between text-xs py-2 border-b border-black/5">
+                    <div key={item.variant_id} className="flex justify-between text-xs py-2 border-b border-black/5 tabular-nums">
                       <span>{item.product_name} ({item.sku})</span>
                       <Badge tone="warning">{item.stock_quantity} left</Badge>
                     </div>
@@ -396,31 +503,49 @@ export function AdminPage() {
 
         {section === 'analytics' && overview && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold">Sales & Customer Analytics</h1>
+            <h1 className="text-2xl font-display font-bold">Sales &amp; Customer Analytics</h1>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3">
+              <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3 tabular-nums">
                 <h2 className="font-bold text-sm">Top-Selling Products</h2>
                 {overview.topSellingProducts.length === 0 ? (
-                  <p className="text-xs text-[#8B9098]">No order volume recorded yet.</p>
+                  <p className="text-xs text-[#525860]">No order volume recorded yet.</p>
                 ) : (
-                  overview.topSellingProducts.map((p) => (
-                    <div key={p.product_name} className="flex justify-between text-xs py-2 border-b border-black/5">
-                      <span>{p.product_name}</span>
-                      <span className="font-bold">{p.units_sold} units · {formatInr(p.revenue_paise)}</span>
-                    </div>
-                  ))
+                  overview.topSellingProducts.map((p) => {
+                    const maxRev = Math.max(...overview.topSellingProducts.map((x) => x.revenue_paise), 1);
+                    const pct = Math.max(8, Math.round((p.revenue_paise / maxRev) * 100));
+                    return (
+                      <div key={p.product_name} className="space-y-1 py-1.5 border-b border-black/5">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-medium truncate pr-2">{p.product_name}</span>
+                          <span className="font-bold shrink-0">{p.units_sold} units · {formatInr(p.revenue_paise)}</span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-[#F6F7F5] overflow-hidden">
+                          <div className="h-full bg-[#111315] rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })
                 )}
               </div>
-              <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3">
-                <h2 className="font-bold text-sm">Daily Sales & Customer Growth</h2>
-                {overview.salesByDay.map((d) => (
-                  <div key={d.day} className="flex justify-between text-xs py-1.5 border-b border-black/5">
-                    <span>{d.day}</span>
-                    <span className="font-semibold">{d.orders} orders · {formatInr(d.revenue_paise)}</span>
-                  </div>
-                ))}
+              <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3 tabular-nums">
+                <h2 className="font-bold text-sm">Daily Sales Revenue</h2>
+                {overview.salesByDay.map((d) => {
+                  const maxDay = Math.max(...overview.salesByDay.map((x) => x.revenue_paise), 1);
+                  const pct = Math.max(8, Math.round((d.revenue_paise / maxDay) * 100));
+                  return (
+                    <div key={d.day} className="space-y-1 py-1.5 border-b border-black/5">
+                      <div className="flex justify-between text-xs">
+                        <span>{d.day}</span>
+                        <span className="font-semibold">{d.orders} orders · {formatInr(d.revenue_paise)}</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-[#F6F7F5] overflow-hidden">
+                        <div className="h-full bg-[#C6F36B] rounded-full border border-[#111315]/20" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
                 {overview.salesByDay.length === 0 && (
-                  <p className="text-xs text-[#8B9098]">Sales chart populates as orders are placed.</p>
+                  <p className="text-xs text-[#525860]">Sales chart populates as orders are placed.</p>
                 )}
               </div>
             </div>

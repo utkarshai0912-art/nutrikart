@@ -95,7 +95,7 @@ export function buildCartSummary(cartId: string) {
         p.id AS product_id, p.slug AS product_slug, p.name AS product_name,
         b.name AS brand_name,
         MAX(0, COALESCE(i.stock_quantity - i.reserved_quantity, 0)) AS available_stock,
-        COALESCE(pi.image_url, '/images/prod-whey-mb.svg') AS image_url
+        COALESCE(pi.image_url, '/images/real/prod-whey-mb.webp') AS image_url
        FROM cart_items ci
        JOIN product_variants pv ON pv.id = ci.variant_id
        JOIN products p ON p.id = pv.product_id

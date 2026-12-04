@@ -1,14 +1,5 @@
-import React, { useState } from 'react';
-import {
-  Bot,
-  Heart,
-  Menu,
-  Search,
-  ShieldCheck,
-  ShoppingBag,
-  User,
-  X,
-} from 'lucide-react';
+import { useState } from 'react';
+import { Bot, Heart, Menu, Search, ShieldCheck, ShoppingBag, User, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { Link, useRouter } from '../../lib/router';
@@ -93,15 +84,17 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
             <span>AI Assistant</span>
           </button>
 
-          {hasStaffAccess && (
-            <Link
-              to="/admin"
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-[#C6F36B]/30 text-[#111315] text-xs font-semibold hover:bg-[#C6F36B]/50"
-            >
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Admin</span>
-            </Link>
-          )}
+          <Link
+            to="/admin"
+            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+              hasStaffAccess
+                ? 'bg-[#C6F36B]/40 text-[#111315] hover:bg-[#C6F36B]/70'
+                : 'text-[#525860] hover:bg-[#F6F7F5] hover:text-[#111315]'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+            <span>Admin</span>
+          </Link>
 
           <Link
             to="/account?tab=wishlist"
@@ -181,15 +174,13 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
               <Bot className="w-4 h-4 text-[#C6F36B]" />
               AI Assistant
             </button>
-            {hasStaffAccess && (
-              <Link
-                to="/admin"
-                onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-lg bg-[#C6F36B] text-[#111315] text-sm font-semibold"
-              >
-                Admin Panel
-              </Link>
-            )}
+            <Link
+              to="/admin"
+              onClick={() => setMobileOpen(false)}
+              className="px-3 py-2.5 rounded-lg bg-[#C6F36B] text-[#111315] text-sm font-semibold"
+            >
+              Admin Panel
+            </Link>
           </div>
         </div>
       )}

@@ -169,6 +169,17 @@ authRouter.get('/me', (req, res) => {
   res.json({ user: req.user });
 });
 
+authRouter.get('/admin-status', (_req, res) => {
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT COUNT(*) AS cnt FROM user_roles
+       WHERE role IN ('super_admin', 'admin', 'crm_staff', 'order_manager')`
+    )
+    .get() as { cnt: number };
+  res.json({ hasStaffAccount: row.cnt > 0 });
+});
+
 authRouter.patch('/profile', requireAuth, validateBody(profileSchema), (req, res) => {
   const db = getDb();
   const fullName = sanitizePlainText(req.body.fullName);

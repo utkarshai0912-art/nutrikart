@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowRight, Bot, CheckCircle2, PackageCheck, ShieldCheck, Truck } from 'lucide-react';
+import {
+  ArrowRight,
+  Bot,
+  CheckCircle2,
+  PackageCheck,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
 import { apiFetch } from '../lib/api';
+import { formatInr } from '../lib/format';
 import { Link, useRouter } from '../lib/router';
 import type { StorefrontData } from '../types';
 import { ProductCard } from '../components/store/ProductCard';
@@ -54,15 +62,25 @@ export function HomePage({
   };
 
   const cms = storefront?.cmsHome;
+  const heroItems = storefront?.bestSellers.slice(0, 4) || [];
 
   return (
     <div>
       {/* C. Hero Section */}
-      <section className="bg-[#111315] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
+      <section className="relative bg-[#111315] text-white overflow-hidden border-b border-white/10">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
             <Badge tone="lime">{cms?.heroEyebrow || 'AUTHORIZED INDIAN & IMPORTED NUTRITION'}</Badge>
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-display font-extrabold leading-[1.08] tracking-tight text-white">
+            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-display font-extrabold leading-[1.06] tracking-tight text-white">
               {cms?.heroTitle || 'Sports Nutrition Built on Verified Sourcing.'}
             </h1>
             <p className="text-base sm:text-lg text-neutral-300 max-w-xl leading-relaxed">
@@ -88,7 +106,7 @@ export function HomePage({
                 {cms?.heroSecondaryCta || 'Explore Categories'}
               </Link>
             </div>
-            <div className="pt-4 grid grid-cols-3 gap-4 max-w-lg border-t border-white/10 text-xs text-[#B2B8C2]">
+            <div className="pt-5 grid grid-cols-3 gap-4 max-w-lg border-t border-white/10 text-xs text-[#B2B8C2]">
               <div>
                 <p className="text-white font-semibold">Sealed Stock</p>
                 <p>Authorized distributors</p>
@@ -99,39 +117,47 @@ export function HomePage({
               </div>
               <div>
                 <p className="text-white font-semibold">48-Hour Claim</p>
-                <p>Damage & wrong-item support</p>
+                <p>Damage &amp; wrong-item support</p>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="bg-[#1A1D21] border border-white/10 rounded-2xl p-6 grid grid-cols-2 gap-4">
-              {(storefront?.bestSellers.slice(0, 2) || []).map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/product/${item.slug}`}
-                  className="bg-[#111315] rounded-xl p-3 border border-white/10 hover:border-[#C6F36B] transition-colors"
-                >
-                  <img
-                    src={item.imageUrl}
-                    alt={`${item.brand.name} ${item.name}`}
-                    decoding="async"
-                    width={240}
-                    height={240}
-                    className="w-full aspect-square object-contain rounded-lg bg-[#F6F7F5] p-2"
-                  />
-                  <p className="mt-2.5 text-[11px] text-[#C6F36B] font-semibold uppercase">
-                    {item.brand.name}
-                  </p>
-                  <p className="text-xs font-semibold text-white line-clamp-1">{item.name}</p>
-                </Link>
-              ))}
-              {(!storefront || storefront.bestSellers.length === 0) && (
-                <>
-                  <Skeleton className="aspect-square bg-white/10" />
-                  <Skeleton className="aspect-square bg-white/10" />
-                </>
-              )}
+          {/* Real Product Studio 2x2 Showcase */}
+          <div className="lg:col-span-6">
+            <div className="bg-[#1A1D21] border border-white/10 rounded-2xl p-4 sm:p-5 grid grid-cols-2 gap-3.5 shadow-2xl">
+              {heroItems.length > 0
+                ? heroItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/product/${item.slug}`}
+                      className="group bg-[#111315] rounded-xl p-3 border border-white/10 hover:border-[#C6F36B] transition-[border-color,transform] duration-200 flex flex-col justify-between"
+                    >
+                      <div className="bg-white rounded-lg aspect-square p-2.5 overflow-hidden ring-1 ring-inset ring-black/5">
+                        <img
+                          src={item.imageUrl}
+                          alt={`${item.brand.name} ${item.name}`}
+                          decoding="async"
+                          width={240}
+                          height={240}
+                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="pt-2.5 space-y-0.5">
+                        <p className="text-[10px] text-[#C6F36B] font-bold uppercase tracking-wider truncate">
+                          {item.brand.name}
+                        </p>
+                        <p className="text-xs font-semibold text-white line-clamp-1">
+                          {item.name}
+                        </p>
+                        <p className="text-xs font-bold text-neutral-200 tabular-nums">
+                          {formatInr(item.defaultVariant.salePricePaise)}
+                        </p>
+                      </div>
+                    </Link>
+                  ))
+                : Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="aspect-square bg-white/10" />
+                  ))}
             </div>
           </div>
         </div>
@@ -153,25 +179,27 @@ export function HomePage({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {loading
-            ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-52" />)
+            ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-56" />)
             : storefront?.categories.map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/shop?category=${cat.slug}`}
-                  className="group bg-[#F6F7F5] border border-black/10 rounded-xl p-4 flex flex-col justify-between hover:border-[#111315] transition-colors"
+                  className="group bg-[#F6F7F5] border border-black/10 rounded-2xl p-3.5 flex flex-col justify-between hover:border-[#111315] hover:shadow-sm transition-[border-color,box-shadow] duration-200"
                 >
-                  <img
-                    src={cat.image_url || '/images/cat-whey.svg'}
-                    alt={`${cat.name} supplements category`}
-                    loading="lazy"
-                    decoding="async"
-                    width={240}
-                    height={128}
-                    className="w-full h-32 object-contain"
-                  />
-                  <div className="mt-3">
+                  <div className="bg-white rounded-xl h-36 p-3 flex items-center justify-center ring-1 ring-inset ring-black/6 overflow-hidden">
+                    <img
+                      src={cat.image_url || '/images/real/cat-whey.webp'}
+                      alt={`${cat.name} supplements category`}
+                      loading="lazy"
+                      decoding="async"
+                      width={240}
+                      height={144}
+                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="mt-3 px-0.5">
                     <h3 className="font-semibold text-sm text-[#111315]">{cat.name}</h3>
-                    <p className="text-xs text-[#525860] mt-0.5">
+                    <p className="text-xs text-[#525860] mt-0.5 tabular-nums">
                       {cat.product_count ?? 0} product{(cat.product_count ?? 0) === 1 ? '' : 's'}
                     </p>
                   </div>
@@ -181,7 +209,7 @@ export function HomePage({
       </section>
 
       {/* E. Best Sellers */}
-      <section className="bg-[#F6F7F5] py-16 border-y border-black/5">
+      <section className="bg-[#F6F7F5] py-16 border-y border-black/6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-end justify-between mb-8">
             <div>
@@ -215,11 +243,13 @@ export function HomePage({
             <Link
               key={g.label}
               to={`/shop?goal=${encodeURIComponent(g.slug)}`}
-              className="p-5 rounded-xl border border-black/10 bg-white hover:bg-[#111315] hover:text-white transition-colors group"
+              className="p-5 rounded-2xl border border-black/10 bg-white hover:bg-[#111315] hover:text-white transition-colors duration-200 group flex flex-col justify-between"
             >
-              <p className="font-display font-bold text-base">{g.label}</p>
-              <p className="text-xs text-[#525860] group-hover:text-neutral-300 mt-1">{g.note}</p>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold mt-4 text-[#111315] group-hover:text-[#C6F36B]">
+              <div>
+                <p className="font-display font-bold text-base">{g.label}</p>
+                <p className="text-xs text-[#525860] group-hover:text-neutral-300 mt-1">{g.note}</p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold mt-5 text-[#111315] group-hover:text-[#C6F36B]">
                 Browse <ArrowRight className="w-3.5 h-3.5" />
               </span>
             </Link>
@@ -291,7 +321,7 @@ export function HomePage({
               className="p-4 rounded-xl bg-[#F6F7F5] border border-black/10 hover:border-[#111315] transition-colors flex flex-col justify-between"
             >
               <p className="font-display font-bold text-sm text-[#111315]">{brand.name}</p>
-              <p className="text-xs text-[#525860] mt-1">
+              <p className="text-xs text-[#525860] mt-1 tabular-nums">
                 {brand.origin_country || 'Authorized'} · {brand.product_count ?? 0} SKU(s)
               </p>
             </Link>
@@ -300,9 +330,9 @@ export function HomePage({
       </section>
 
       {/* J. Verified Trust Section */}
-      <section className="bg-[#F6F7F5] border-y border-black/5 py-14">
+      <section className="bg-[#F6F7F5] border-y border-black/6 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-xl border border-black/10 space-y-2">
+          <div className="bg-white p-6 rounded-2xl border border-black/10 space-y-2.5">
             <ShieldCheck className="w-6 h-6 text-[#111315]" />
             <h3 className="font-display font-bold text-base">Authorized Distributor Stock</h3>
             <p className="text-sm text-[#525860]">
@@ -310,7 +340,7 @@ export function HomePage({
               distributors in compliance with FSSAI guidelines.
             </p>
           </div>
-          <div className="bg-white p-6 rounded-xl border border-black/10 space-y-2">
+          <div className="bg-white p-6 rounded-2xl border border-black/10 space-y-2.5">
             <Truck className="w-6 h-6 text-[#111315]" />
             <h3 className="font-display font-bold text-base">1–3 Working Day Dispatch</h3>
             <p className="text-sm text-[#525860]">
@@ -318,7 +348,7 @@ export function HomePage({
               eligible pin codes.
             </p>
           </div>
-          <div className="bg-white p-6 rounded-xl border border-black/10 space-y-2">
+          <div className="bg-white p-6 rounded-2xl border border-black/10 space-y-2.5">
             <PackageCheck className="w-6 h-6 text-[#111315]" />
             <h3 className="font-display font-bold text-base">48-Hour Claim Protection</h3>
             <p className="text-sm text-[#525860]">
@@ -334,7 +364,7 @@ export function HomePage({
         <div className="bg-white border border-black/15 rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-display font-bold">
-              Restock & Pricing Updates
+              Restock &amp; Pricing Updates
             </h2>
             <p className="text-sm text-[#525860] mt-1">
               Get notified when new batches or seasonal offers go live on NutriKart.
@@ -356,13 +386,13 @@ export function HomePage({
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="Enter your email"
-              className="px-4 py-2.5 text-sm bg-[#F6F7F5] border border-black/10 rounded-lg min-w-[260px]"
+              className="px-4 py-2.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl min-w-[260px]"
             />
             <Button type="submit">Subscribe</Button>
           </form>
         </div>
         {newsletterStatus && (
-          <p className="mt-2 text-xs text-emerald-700 flex items-center gap-1.5">
+          <p className="mt-2 text-xs text-emerald-800 flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4" />
             {newsletterStatus}
           </p>

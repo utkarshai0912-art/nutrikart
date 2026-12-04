@@ -47,7 +47,7 @@
       "name": "Whey Protein",
       "description": "Concentrate, isolate, and hydrolyzed whey protein blends from authorized domestic and global brands.",
       "goal_tag": "Muscle Gain",
-      "image_url": "/images/cat-whey.svg",
+      "image_url": "/images/real/cat-whey.webp",
       "sort_order": 1
     },
     {
@@ -55,7 +55,7 @@
       "name": "Mass Gainer",
       "description": "High-calorie carbohydrate and protein formulas built for weight and mass gain.",
       "goal_tag": "Muscle Gain",
-      "image_url": "/images/cat-gainer.svg",
+      "image_url": "/images/real/cat-gainer.webp",
       "sort_order": 2
     },
     {
@@ -63,7 +63,7 @@
       "name": "Pre-Workout",
       "description": "Pre-training energy, focus, and pump formulations for high-intensity sessions.",
       "goal_tag": "Strength & Performance",
-      "image_url": "/images/cat-preworkout.svg",
+      "image_url": "/images/real/cat-preworkout.webp",
       "sort_order": 3
     },
     {
@@ -71,7 +71,7 @@
       "name": "Creatine",
       "description": "Micronized creatine monohydrate to support strength output and training volume.",
       "goal_tag": "Strength & Performance",
-      "image_url": "/images/cat-creatine.svg",
+      "image_url": "/images/real/cat-creatine.webp",
       "sort_order": 4
     },
     {
@@ -79,7 +79,7 @@
       "name": "Amino Acids",
       "description": "BCAA, EAA, and L-Glutamine intra-workout and recovery formulas.",
       "goal_tag": "Recovery & Performance",
-      "image_url": "/images/cat-amino.svg",
+      "image_url": "/images/real/cat-amino.webp",
       "sort_order": 5
     },
     {
@@ -87,7 +87,7 @@
       "name": "Vitamins & Wellness",
       "description": "Daily multivitamins, Omega-3 fish oil, and micronutrient essentials.",
       "goal_tag": "Immunity & Wellness",
-      "image_url": "/images/cat-vitamins.svg",
+      "image_url": "/images/real/cat-vitamins.webp",
       "sort_order": 6
     },
     {
@@ -95,7 +95,7 @@
       "name": "Oats & Muesli",
       "description": "High-protein breakfast oats, muesli, and functional daily nutrition foods.",
       "goal_tag": "Fat Loss",
-      "image_url": "/images/cat-oats.svg",
+      "image_url": "/images/real/cat-oats.webp",
       "sort_order": 7
     },
     {
@@ -103,7 +103,7 @@
       "name": "Recovery & Performance",
       "description": "Joint support, hydration, and post-session recovery essentials.",
       "goal_tag": "Bone & Joint Care",
-      "image_url": "/images/cat-recovery.svg",
+      "image_url": "/images/real/cat-recovery.webp",
       "sort_order": 8
     }
   ],
@@ -214,7 +214,7 @@
       "is_featured": true,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-whey-mb.svg",
+      "image_url": "/images/real/prod-whey-mb.webp",
       "variants": [
         {
           "sku": "NK-MB-BIOZ-1KG-CHOC",
@@ -256,7 +256,7 @@
       "is_featured": true,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-whey-on.svg",
+      "image_url": "/images/real/prod-whey-on.webp",
       "variants": [
         {
           "sku": "NK-ON-GS-907G-DRC",
@@ -298,7 +298,7 @@
       "is_featured": false,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-whey-atom.svg",
+      "image_url": "/images/real/prod-whey-atom.webp",
       "variants": [
         {
           "sku": "NK-ATOM-WP-1KG-DCH",
@@ -329,7 +329,7 @@
       "is_featured": false,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-whey-osn.svg",
+      "image_url": "/images/real/prod-whey-osn.webp",
       "variants": [
         {
           "sku": "NK-OSN-NW-907G-CHOC",
@@ -360,7 +360,7 @@
       "is_featured": true,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-whey-dymatize.svg",
+      "image_url": "/images/real/prod-whey-dymatize.webp",
       "variants": [
         {
           "sku": "NK-DYM-ELITE-5LB-CHOC",
@@ -391,7 +391,7 @@
       "is_featured": true,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-whey-iso100.svg",
+      "image_url": "/images/real/prod-whey-iso100.webp",
       "variants": [
         {
           "sku": "NK-DYM-ISO-5LB-GCHOC",
@@ -422,7 +422,7 @@
       "is_featured": true,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-creatine-wellcore.svg",
+      "image_url": "/images/real/prod-creatine-wellcore.webp",
       "variants": [
         {
           "sku": "NK-WC-CR-100G-UNF",
@@ -464,7 +464,7 @@
       "is_featured": false,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-creatine-mb.svg",
+      "image_url": "/images/real/prod-creatine-mb.webp",
       "variants": [
         {
           "sku": "NK-MB-CR-100G-UNF",
@@ -506,7 +506,7 @@
       "is_featured": false,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-creatine-mt.svg",
+      "image_url": "/images/real/prod-creatine-mt.webp",
       "variants": [
         {
           "sku": "NK-MT-CR-400G-UNF",
@@ -537,7 +537,7 @@
       "is_featured": false,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-pre-karnage.svg",
+      "image_url": "/images/real/prod-pre-karnage.webp",
       "variants": [
         {
           "sku": "NK-BM-KARN-60SRV-FCH",
@@ -568,7 +568,7 @@
       "is_featured": true,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-gainer-labrada.svg",
+      "image_url": "/images/real/prod-gainer-labrada.webp",
       "variants": [
         {
           "sku": "NK-LAB-SMG-1KG-CHOC",
@@ -599,7 +599,7 @@
       "is_featured": false,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-gainer-mb.svg",
+      "image_url": "/images/real/prod-gainer-mb.webp",
       "variants": [
         {
           "sku": "NK-MB-MGXXL-1KG-CHOC",
@@ -630,7 +630,7 @@
       "is_featured": false,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-omega-mb.svg",
+      "image_url": "/images/real/prod-omega-mb.webp",
       "variants": [
         {
           "sku": "NK-MB-OMG-60CAP",
@@ -661,7 +661,7 @@
       "is_featured": false,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-multi-mb.svg",
+      "image_url": "/images/real/prod-multi-mb.webp",
       "variants": [
         {
           "sku": "NK-MB-VITE-60TAB",
@@ -692,7 +692,7 @@
       "is_featured": true,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-oats-pintola.svg",
+      "image_url": "/images/real/prod-oats-pintola.webp",
       "variants": [
         {
           "sku": "NK-PIN-OATS-1KG-CHOC",
@@ -723,7 +723,7 @@
       "is_featured": false,
       "verification_status": "verified_public_listing",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-muesli-pintola.svg",
+      "image_url": "/images/real/prod-muesli-pintola.webp",
       "variants": [
         {
           "sku": "NK-PIN-MUES-1KG-DCC",
@@ -754,7 +754,7 @@
       "is_featured": false,
       "verification_status": "partial_unverified_specs",
       "source_url": "https://www.nutrikart.co.in/",
-      "image_url": "/images/prod-bcaa-pure.svg",
+      "image_url": "/images/real/prod-bcaa-pure.webp",
       "variants": [
         {
           "sku": "NK-PN-BCAA-250G-WTM",

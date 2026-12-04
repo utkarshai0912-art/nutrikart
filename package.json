@@ -7,13 +7,14 @@
   "scripts": {
     "dev": "tsx watch server/index.ts",
     "dev:client": "vite",
-    "build": "vite build && tsc --noEmit",
+    "build": "NODE_ENV=production vite build && tsc --noEmit",
     "start": "NODE_ENV=production tsx server/index.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:import": "tsx scripts/import-catalog.ts",
     "db:seed": "tsx scripts/seed-db.ts",
     "provision:admin": "tsx scripts/provision-admin.ts",
     "test": "vitest run",
+    "test:e2e": "node tests/playwright-obscura.mjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
@@ -34,9 +35,10 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react": "^4.4.1",
-    "supertest": "^7.1.0",
     "@types/supertest": "^6.0.3",
+    "@vitejs/plugin-react": "^4.4.1",
+    "playwright": "^1.65.2",
+    "supertest": "^7.1.0",
     "tailwindcss": "^4.1.4",
     "tsx": "^4.19.3",
     "typescript": "^5.8.3",

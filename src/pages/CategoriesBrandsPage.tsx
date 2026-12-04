@@ -15,17 +15,19 @@ export function CategoriesPage({ categories }: { categories: Category[] }) {
           <Link
             key={cat.id}
             to={`/shop?category=${cat.slug}`}
-            className="p-5 rounded-xl bg-[#F6F7F5] border border-black/10 hover:border-[#111315] transition-colors flex flex-col justify-between"
+            className="group p-4 rounded-2xl bg-[#F6F7F5] border border-black/10 hover:border-[#111315] transition-colors flex flex-col justify-between"
           >
-            <img
-              src={cat.image_url || '/images/cat-whey.svg'}
-              alt={`${cat.name} supplement category`}
-              loading="lazy"
-              decoding="async"
-              width={240}
-              height={160}
-              className="w-full h-40 object-contain"
-            />
+            <div className="bg-white rounded-xl h-44 p-3 flex items-center justify-center ring-1 ring-inset ring-black/6 overflow-hidden">
+              <img
+                src={cat.image_url || '/images/real/cat-whey.webp'}
+                alt={`${cat.name} supplement category`}
+                loading="lazy"
+                decoding="async"
+                width={240}
+                height={160}
+                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
             <div className="mt-4 space-y-1">
               <h2 className="font-display font-bold text-base text-[#111315]">{cat.name}</h2>
               {cat.description && (

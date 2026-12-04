@@ -95,12 +95,24 @@ async function run() {
       { path: '/privacy', expect404: false },
       { path: '/terms', expect404: false },
       { path: '/contact', expect404: false },
+      { path: '/admin', expect404: false },
       { path: '/this-route-does-not-exist', expect404: true },
     ];
 
     for (const check of pagesToCheck) {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${PORT}${check.path}` });
-      await new Promise((r) => setTimeout(r, 900));
+      for (let w = 0; w < 30; w++) {
+        const ready = await cdp.evalJs(`(() => {
+          const h1 = document.querySelector('h1')?.textContent?.trim();
+          const imgs = Array.from(document.querySelectorAll('img'));
+          const needsImgs = ${check.path === '/' || check.path === '/shop'};
+          if (!h1) return false;
+          if (needsImgs && imgs.length === 0) return false;
+          return imgs.every(i => i.complete);
+        })()`);
+        if (ready) break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
 
       for (const vp of [
         { width: 360, height: 800, mobile: true },
@@ -119,7 +131,8 @@ async function run() {
         const report = await cdp.evalJs(`(() => {
           const imgs = Array.from(document.querySelectorAll('img'));
           const brokenImgs = imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src);
-          const missingAlt = imgs.filter(i => !i.getAttribute('alt')).length;
+          const missingAltImgs = imgs.filter(i => !i.getAttribute('alt')).map(i => i.outerHTML);
+          const missingAlt = missingAltImgs.length;
           const nav = performance.getEntriesByType('navigation')[0];
           const fcp = performance.getEntriesByName('first-contentful-paint')[0];
           return {
@@ -135,6 +148,7 @@ async function run() {
             imgCount: imgs.length,
             brokenImgs,
             missingAlt,
+            missingAltImgs,
             h1: document.querySelector('h1')?.textContent?.trim() || '',
             fcpMs: fcp ? Math.round(fcp.startTime) : null,
             domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
@@ -151,7 +165,7 @@ async function run() {
           throw new Error(`Broken images on ${check.path}: ${report.brokenImgs.join(', ')}`);
         }
         if (report.missingAlt > 0) {
-          throw new Error(`Images missing alt on ${check.path}: ${report.missingAlt}`);
+          throw new Error(`Images missing alt on ${check.path}: ${report.missingAlt} -> ${JSON.stringify(report.missingAltImgs)}`);
         }
         if (vp.width === 390) {
           console.log(

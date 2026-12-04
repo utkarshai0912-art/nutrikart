@@ -67,7 +67,7 @@ const PRODUCT_BASE_SELECT = `
     pv.id AS default_variant_id, pv.title AS default_variant_title,
     pv.size_label, pv.flavor, pv.mrp_paise, pv.sale_price_paise,
     MAX(0, COALESCE(i.stock_quantity - i.reserved_quantity, 0)) AS available_stock,
-    COALESCE(pi.image_url, '/images/prod-whey-mb.svg') AS image_url
+    COALESCE(pi.image_url, '/images/real/prod-whey-mb.webp') AS image_url
   FROM products p
   JOIN brands b ON b.id = p.brand_id
   JOIN categories c ON c.id = p.category_id

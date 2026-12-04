@@ -91,6 +91,10 @@ describe('NutriKart Full-Stack Platform Integration Tests', () => {
     expect(adminLogin.body.user.roles).toContain('super_admin');
     adminToken = adminLogin.body.token;
 
+    const adminStatus = await request(app).get('/api/auth/admin-status');
+    expect(adminStatus.status).toBe(200);
+    expect(adminStatus.body.hasStaffAccount).toBe(true);
+
     const crmLogin = await request(app).post('/api/auth/login').send({
       email: 'crm@test.local',
       password: 'StrongCrmPass!123',
