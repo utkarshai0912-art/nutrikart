@@ -1,0 +1,45 @@
+{
+  "name": "nutrikart-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NutriKart full-stack nutrition e-commerce platform, AI shopping assistant, CRM, and admin dashboard",
+  "scripts": {
+    "dev": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "build": "vite build && tsc --noEmit",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:import": "tsx scripts/import-catalog.ts",
+    "db:seed": "tsx scripts/seed-db.ts",
+    "provision:admin": "tsx scripts/provision-admin.ts",
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "supertest": "^7.1.0",
+    "@types/supertest": "^6.0.3",
+    "tailwindcss": "^4.1.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}

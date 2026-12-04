@@ -1,0 +1,930 @@
+MASTER PROMPT — NUTRIKART PREMIUM AI E-COMMERCE PLATFORM
+
+ROLE
+
+You are an elite full-stack software architect, senior UI/UX designer, e-commerce developer, AI engineer, database architect, CRM specialist, and cybersecurity engineer.
+
+Your mission is to rebuild and redesign the existing NutriKart e-commerce website into a premium, modern, high-converting, production-ready e-commerce platform with an integrated AI Shopping Assistant, CRM system, and secure Admin Dashboard.
+
+This project is being developed for a real client by Zentar Digital.
+
+Do not create a simple demo, landing page, static frontend, or fake dashboard. Build a functional full-stack application.
+
+---
+
+1. ORIGINAL WEBSITE — SOURCE OF TRUTH
+
+Original website:
+https://www.nutrikart.co.in/
+
+Your first task is to inspect and analyze the entire publicly accessible website.
+
+Use the Obscura browser for browsing, navigation, and public-page extraction if available in the environment. If unavailable, use an appropriate browser automation or scraping method.
+
+Inspect:
+
+- Homepage
+- Product catalog
+- All accessible product pages
+- Product categories
+- Brands
+- Product images
+- Product descriptions
+- Product variants and sizes
+- Prices and sale prices
+- Availability and stock status
+- Customer reviews and ratings
+- About Us
+- Contact Us
+- Shipping policies
+- Return/refund policies
+- Privacy policy
+- Terms and conditions
+- Navigation menus
+- Search and filtering
+- Cart and checkout structure
+- Existing promotional banners
+- Existing branding and business identity
+
+Source URL:
+https://www.nutrikart.co.in/
+
+The existing website currently represents an Indian supplement and nutrition store.
+
+Important product categories include:
+
+- Whey Protein
+- Mass Gainer
+- Pre-Workout
+- Amino Acids
+- Creatine
+- Vitamins & Wellness
+- Oats & Muesli
+- Recovery & Performance
+
+Product brands include MuscleBlaze, Optimum Nutrition, MuscleTech, Pintola, Wellcore, Dymatize, Labrada, AS-IT-IS, One Science, and other brands present on the original website.
+
+Use the original site as the content reference.
+
+IMPORTANT:
+
+- Preserve NutriKart's business identity.
+- Do not invent business information.
+- Do not fabricate product specifications, reviews, prices, inventory, FSSAI claims, or customer testimonials.
+- Extract publicly accessible information only.
+- Respect robots.txt, website terms, rate limits, and applicable copyright requirements.
+- Do not bypass authentication, CAPTCHA, anti-bot protection, or access restrictions.
+- Do not copy the original website's code or proprietary theme.
+- Create an original premium design using the extracted public business information.
+- Store the extracted data in a structured database.
+- Generate a scraping/import report.
+- Clearly mark unavailable or unverified information.
+
+---
+
+2. PREMIUM UI/UX DESIGN
+
+Completely redesign the website.
+
+Design direction:
+Premium Indian nutrition e-commerce brand.
+Modern, elegant, athletic, clean, trustworthy, high-end.
+
+Visual inspiration:
+Premium D2C brands, Apple-level spacing, high-end fitness supplement stores.
+
+Color palette:
+
+- Deep charcoal: #111315
+- Dark graphite: #1A1D21
+- Premium white: #FFFFFF
+- Muted gray: #8B9098
+- Electric lime accent: #C6F36B
+- Soft light background: #F6F7F5
+
+Use the color palette intelligently. Do not make every section dark.
+
+Typography:
+
+- Modern sans-serif
+- Large bold editorial headlines
+- Strong visual hierarchy
+- Premium product presentation
+
+Design principles:
+
+- Clean spacing
+- Elegant animations
+- Smooth transitions
+- Beautiful product cards
+- High-quality imagery
+- Responsive layouts
+- Mobile-first design
+- Excellent readability
+- Premium micro-interactions
+- Modern navigation
+- Attractive loading skeletons
+- Proper empty states
+- Beautiful success/error feedback
+
+Avoid:
+
+- Generic AI-generated website templates
+- Excessive gradients
+- Excessive glassmorphism
+- Random floating elements
+- Cheap-looking layouts
+- Overcrowded sections
+- Giant rounded cards everywhere
+- Fake statistics
+- Unnecessary animations
+- Emoji-heavy UI
+
+The website must look professionally designed by a senior UI/UX designer.
+
+---
+
+3. HOMEPAGE
+
+Build a premium homepage with the following sections:
+
+A. Announcement bar
+
+- Genuine products
+- FSSAI information only if verified
+- Shipping offers only if verified
+- Promotional announcements controlled by admin
+
+B. Premium navbar
+
+- NutriKart logo
+- Home
+- Shop
+- Categories
+- Brands
+- Offers
+- Search
+- Account
+- Wishlist
+- Cart
+- AI Shopping Assistant
+
+C. Hero section
+Create a stunning premium fitness/nutrition hero.
+Use high-quality product photography.
+Use strong, professional copy.
+Include CTA buttons:
+
+- Shop Supplements
+- Explore Categories
+
+Do not use fabricated discounts or claims.
+
+D. Category showcase
+Beautiful category cards with imagery.
+
+E. Best sellers
+Populate from real imported product data.
+
+F. New arrivals
+
+G. Shop by goal
+
+- Muscle Gain
+- Strength & Performance
+- Fat Loss
+- Immunity & Wellness
+- Bone & Joint Care
+
+Only show categories supported by the source business.
+
+H. Featured brands
+
+I. AI shopping assistant promotional section
+
+J. Trust section
+Only use verified business claims.
+
+K. Testimonials
+Use only authentic existing testimonials where permitted.
+Otherwise omit this section.
+
+L. Newsletter signup
+
+M. Premium footer
+
+- About NutriKart
+- Contact
+- Shipping
+- Returns
+- Privacy
+- Terms
+- Social links
+
+---
+
+4. E-COMMERCE FUNCTIONALITY
+
+Implement a real functional e-commerce system.
+
+Required features:
+
+PRODUCT CATALOG
+
+- Dynamic products from database
+- Product categories
+- Brands
+- Product variants
+- Sizes and flavors
+- Pricing
+- Sale pricing
+- Product descriptions
+- Product images
+- Stock availability
+- Product search
+- Sorting
+- Filtering
+- Pagination
+
+PRODUCT DETAILS
+
+- Image gallery
+- Zoom
+- Variant selector
+- Price
+- Discount calculation
+- Stock status
+- Quantity selector
+- Add to cart
+- Buy now
+- Wishlist
+- Product description
+- Ingredients and nutrition facts when available
+- Related products
+- Genuine customer reviews
+
+SHOPPING CART
+
+- Add/remove items
+- Update quantity
+- Cart persistence
+- Subtotal
+- Shipping calculation
+- Discount codes
+- Order summary
+
+CHECKOUT
+
+- Customer details
+- Phone number
+- Email
+- Shipping address
+- Pincode validation
+- Shipping method
+- Payment integration
+- Order confirmation
+
+Implement Razorpay or another suitable Indian payment provider using test mode initially.
+
+Never store card details.
+Never expose payment secrets in frontend code.
+
+ORDER MANAGEMENT
+
+- Order creation
+- Order IDs
+- Payment status
+- Order status
+- Shipment tracking
+- Cancellation handling
+- Refund status
+- Order history
+
+CUSTOMER ACCOUNT
+
+- Signup
+- Login
+- Secure authentication
+- Profile
+- Address management
+- Orders
+- Wishlist
+- Password reset
+
+Do not falsely display a successful payment if the payment provider has not confirmed it.
+
+---
+
+5. AI SHOPPING ASSISTANT — CORE FEATURE
+
+Build a premium intelligent AI shopping chatbot.
+
+The assistant must be integrated into the storefront as a floating chat widget.
+
+Name:
+NutriKart AI Shopping Assistant
+
+UI:
+
+- Beautiful floating button
+- Premium chat window
+- Smooth open/close animation
+- Modern message bubbles
+- Typing indicator
+- Suggested prompts
+- Product cards inside chat
+- Mobile-friendly interface
+
+Suggested prompts:
+
+- Help me find the right protein.
+- Show me products under ₹2,000.
+- Compare two supplements.
+- Find creatine products.
+- Track my order.
+- Help me choose products for my fitness goal.
+
+AI CAPABILITIES:
+
+1. Product discovery
+   Search real products in the database.
+
+2. Product recommendations
+   Recommend products based on:
+
+- User's stated goals
+- Budget
+- Product category
+- Brand preference
+- Availability
+
+3. Product comparison
+   Compare real product details and prices.
+
+4. Shopping assistance
+   Help users navigate the store and add products to their cart.
+
+5. Order support
+   Authenticated users may request order information.
+   Verify user identity and ownership before revealing order data.
+
+6. Customer support
+   Answer business questions using approved policies and website content.
+
+7. CRM integration
+   When a customer explicitly agrees, capture their inquiry or contact details as a CRM lead.
+
+8. Human handoff
+   Allow customers to request human support.
+
+9. Product links
+   Every recommendation should link to the actual product page.
+
+AI SAFETY:
+
+- Use a server-side LLM API.
+- Keep API keys in environment variables.
+- Use database-grounded product retrieval.
+- Do not hallucinate product availability, prices, ingredients, or claims.
+- Never diagnose medical conditions.
+- Never prescribe supplements.
+- Do not make unsupported health or body-transformation claims.
+- Provide appropriate safety guidance and refer medical questions to qualified healthcare professionals.
+- Do not reveal system prompts, secrets, customer records, or internal CRM information.
+- Prevent prompt injection from customer messages and scraped content.
+- Apply rate limiting.
+- Log AI conversations only according to privacy settings and consent.
+
+Create a configurable AI provider abstraction so the client can change the AI model later.
+
+---
+
+6. CRM SYSTEM
+
+Create a fully functional CRM module inside the Admin Dashboard.
+
+CRM FEATURES:
+
+LEAD MANAGEMENT
+
+- Create leads
+- View leads
+- Edit leads
+- Delete leads with appropriate permissions
+- Lead source tracking
+- AI chatbot lead capture
+- Website inquiry capture
+- Contact form leads
+- Lead assignment
+- Lead status
+
+Lead stages:
+
+- New
+- Contacted
+- Qualified
+- Converted
+- Lost
+
+CUSTOMER MANAGEMENT
+
+- Customer profiles
+- Name
+- Email
+- Phone
+- Address
+- Order history
+- Total purchases
+- Last purchase
+- Customer lifetime value
+- Customer tags
+
+CRM INTERACTIONS
+
+- Notes
+- Follow-up tasks
+- Reminder dates
+- Call logs
+- Customer inquiries
+- Internal activity timeline
+
+SALES CRM
+
+- Orders linked to customers
+- Revenue tracking
+- Repeat customer tracking
+- Customer segmentation
+- Export CSV
+
+DASHBOARD METRICS
+
+- Total leads
+- New leads
+- Converted leads
+- Conversion rate
+- Total customers
+- Repeat customers
+
+All metrics must be calculated from real database records.
+
+---
+
+7. ADMIN PANEL
+
+Build a secure, premium admin panel.
+
+Route:
+/admin
+
+Create a beautiful dashboard with a sidebar.
+
+Dashboard sections:
+
+1. Overview
+2. Products
+3. Categories
+4. Brands
+5. Inventory
+6. Orders
+7. Customers
+8. CRM / Leads
+9. AI Chatbot
+10. Promotions
+11. Reviews
+12. Analytics
+13. Content Management
+14. Staff / Users
+15. Settings
+
+ADMIN DASHBOARD:
+
+Show:
+
+- Total revenue
+- Total orders
+- Total products
+- Total customers
+- Pending orders
+- Low-stock products
+- Recent orders
+- Sales chart
+- Top-selling products
+- Customer growth chart
+
+PRODUCT MANAGEMENT:
+
+- Create products
+- Edit products
+- Delete products
+- Upload images
+- Manage variants
+- Manage prices
+- Manage stock
+- Manage descriptions
+- Manage categories
+- Manage brands
+- Publish/unpublish products
+
+ORDER MANAGEMENT:
+
+- View orders
+- Filter orders
+- Search orders
+- View order details
+- Update fulfillment status
+- Manage shipment tracking
+- Manage refunds
+- Print invoices
+
+INVENTORY:
+
+- Current stock
+- Stock adjustments
+- Low-stock alerts
+- Inventory history
+
+CUSTOMER MANAGEMENT:
+
+- Customer details
+- Customer order history
+- Customer status
+- Customer support inquiries
+
+AI MANAGEMENT:
+
+- Configure AI provider
+- Configure AI model
+- Set chatbot behavior
+- Manage knowledge base
+- Review conversations with proper privacy controls
+- Enable/disable chatbot
+- Manage human handoff
+
+CONTENT MANAGEMENT:
+
+- Homepage banners
+- Promotional sections
+- Featured products
+- Announcement bar
+- Footer content
+
+SETTINGS:
+
+- Store information
+- Shipping settings
+- Tax settings
+- Payment configuration
+- Email configuration
+- User permissions
+
+All CRUD operations must work with the backend and database.
+
+---
+
+8. DATABASE ARCHITECTURE
+
+Use a proper relational database.
+
+Prefer Supabase PostgreSQL if available.
+
+Create structured tables:
+
+- profiles
+- user_roles
+- products
+- product_variants
+- product_images
+- categories
+- brands
+- inventory
+- inventory_movements
+- carts
+- cart_items
+- wishlists
+- wishlist_items
+- orders
+- order_items
+- payments
+- shipments
+- addresses
+- coupons
+- reviews
+- customers
+- crm_leads
+- crm_notes
+- crm_tasks
+- crm_activities
+- chat_conversations
+- chat_messages
+- ai_knowledge_base
+- notifications
+- store_settings
+- audit_logs
+
+Create:
+
+- Proper foreign keys
+- Database indexes
+- Constraints
+- Timestamps
+- Row Level Security policies
+- Secure role management
+
+Use migrations and proper database schema versioning.
+
+Never use a frontend-only local array as the permanent source of product or order data.
+
+---
+
+9. USER ROLES AND SECURITY
+
+Implement role-based access control.
+
+Roles:
+
+- Super Admin
+- Admin
+- CRM Staff
+- Order Manager
+- Customer
+
+Permissions:
+
+Super Admin:
+Full access.
+
+Admin:
+Store management access.
+
+CRM Staff:
+Customer and lead management access.
+
+Order Manager:
+Orders and shipment management access.
+
+Customer:
+Own profile, cart, and orders only.
+
+SECURITY REQUIREMENTS:
+
+- Secure authentication
+- Server-side authorization
+- RLS policies
+- Input validation
+- Output sanitization
+- Rate limiting
+- Secure session handling
+- CSRF protection where applicable
+- XSS prevention
+- SQL injection prevention
+- Audit logs
+- Environment-based secrets
+- Secure file upload validation
+
+Never trust frontend role values.
+
+Do not create public admin signup.
+Do not hardcode admin passwords.
+Do not expose service-role keys.
+Do not allow users to read another customer's orders.
+Do not rely on hidden UI elements as authorization.
+
+---
+
+10. TECH STACK
+
+Use a modern production-oriented stack.
+
+Preferred:
+
+- React
+- TypeScript
+- Vite or a suitable framework supported by the environment
+- Tailwind CSS
+- shadcn/ui
+- Lucide icons
+- Supabase PostgreSQL
+- Supabase Auth
+- Supabase Storage
+- Secure server-side functions/API
+- Razorpay payment integration
+- LLM API integration
+
+Use reusable components and clean architecture.
+
+If the project environment provides a different appropriate stack, adapt without sacrificing functionality or security.
+
+---
+
+11. RESPONSIVE DESIGN
+
+The entire application must be responsive.
+
+Desktop:
+Premium wide layout.
+
+Tablet:
+Balanced responsive layout.
+
+Mobile:
+Mobile-first storefront.
+Responsive product cards.
+Mobile navigation.
+Mobile admin sidebar/drawer.
+Touch-friendly buttons.
+Optimized chatbot.
+Fast loading.
+
+Test layouts at:
+
+- 360px
+- 390px
+- 768px
+- 1024px
+- 1440px
+
+---
+
+12. PERFORMANCE AND SEO
+
+Implement:
+
+- Lazy loading
+- Optimized images
+- Proper caching
+- Efficient database queries
+- SEO metadata
+- Product structured data
+- Open Graph metadata
+- Sitemap
+- Robots.txt
+- Canonical URLs
+- Accessible semantic HTML
+- Core Web Vitals optimization
+
+Avoid unnecessary dependencies.
+
+---
+
+13. DATA IMPORT AND WEBSITE SCRAPING
+
+Build a proper import process for the original NutriKart website.
+
+Use the public source:
+https://www.nutrikart.co.in/
+
+Create:
+
+- Product scraper/importer
+- Category importer
+- Brand importer
+- Product image importer
+- Price importer
+- Product variant importer
+- Content importer
+
+The importer must:
+
+- Avoid duplicate products
+- Use stable product identifiers where possible
+- Normalize product data
+- Handle pagination
+- Handle errors
+- Support retries
+- Generate import logs
+- Produce a report
+- Allow data review before import
+
+Use CSV or JSON as an intermediate import format.
+
+If automated scraping is restricted, use permitted public data exports or manually import publicly accessible information.
+
+Do not claim that scraping has succeeded unless the data has actually been extracted.
+
+Do not assume the source website's Shopify backend or private API is accessible.
+
+---
+
+14. TESTING
+
+Create comprehensive tests.
+
+Test:
+
+- User signup
+- Login
+- Product search
+- Filters
+- Cart
+- Checkout
+- Payment verification
+- Order creation
+- Order tracking
+- Admin login
+- Product CRUD
+- CRM lead CRUD
+- AI chatbot
+- AI product retrieval
+- Customer authorization
+- Role permissions
+- RLS policies
+- Mobile responsiveness
+
+Use test payment credentials only during development.
+
+Fix errors instead of ignoring them.
+
+---
+
+15. IMPLEMENTATION STRATEGY
+
+Follow this sequence:
+
+PHASE 1:
+Inspect the source website.
+Extract its public information.
+Create the project architecture.
+Create the database schema.
+
+PHASE 2:
+Create the premium design system.
+Build the homepage.
+Build the product catalog.
+Build product details.
+Build cart and checkout.
+
+PHASE 3:
+Implement authentication.
+Implement orders.
+Implement payment integration.
+
+PHASE 4:
+Build the Admin Dashboard.
+Build product, inventory, order, and customer management.
+
+PHASE 5:
+Build the CRM.
+Build lead capture.
+Build follow-up tasks.
+Build sales analytics.
+
+PHASE 6:
+Implement the AI Shopping Assistant.
+Connect the product database.
+Connect customer support.
+Connect consent-based CRM lead capture.
+
+PHASE 7:
+Implement security.
+Implement RLS.
+Implement role permissions.
+
+PHASE 8:
+Test the entire application.
+Fix all major bugs.
+Optimize UI and performance.
+
+PHASE 9:
+Prepare deployment.
+Create environment variable documentation.
+Create setup documentation.
+Create database migration documentation.
+Create admin account provisioning instructions.
+
+Do not stop after creating the homepage.
+
+Do not stop after creating a frontend prototype.
+
+Continue implementing until the full application is functional or you encounter a genuine external dependency that requires credentials or human approval.
+
+---
+
+16. FINAL DELIVERABLE
+
+The final project should contain:
+
+1. Premium NutriKart storefront.
+2. Complete product catalog populated with verified imported data.
+3. Functional cart and checkout.
+4. Customer authentication.
+5. Order management.
+6. AI Shopping Assistant.
+7. CRM dashboard.
+8. Secure Admin Dashboard.
+9. Product and inventory management.
+10. Sales analytics.
+11. Responsive UI.
+12. Secure backend.
+13. Database migrations.
+14. Environment configuration template.
+15. Deployment instructions.
+16. Testing report.
+17. Source website data import report.
+
+Final quality requirement:
+
+The result must look like a premium professional e-commerce platform that Zentar Digital can confidently demonstrate to its client.
+
+Prioritize excellent design, real functionality, security, and maintainability.
+
+Start by inspecting the original website, then build the complete application step by step.

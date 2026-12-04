@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-12-04T16:51:13.425Z",
+  "finishedAt": "2026-12-04T16:51:13.490Z",
+  "categoriesUpserted": 8,
+  "brandsUpserted": 11,
+  "productsCreated": 0,
+  "productsUpdated": 17,
+  "variantsUpserted": 21,
+  "warnings": [
+    "MuscleBlaze Biozyme Performance Whey Protein: nutrition facts/ingredients marked unavailable pending label verification",
+    "Optimum Nutrition (ON) Gold Standard 100% Whey Protein: nutrition facts/ingredients marked unavailable pending label verification",
+    "AS-IT-IS Atom Whey Protein: nutrition facts/ingredients marked unavailable pending label verification",
+    "One Science Nutrition Nitra Whey: nutrition facts/ingredients marked unavailable pending label verification",
+    "Wellcore Pure Micronised Creatine Monohydrate: nutrition facts/ingredients marked unavailable pending label verification",
+    "MuscleBlaze Micronised Creatine Monohydrate CreAMP: nutrition facts/ingredients marked unavailable pending label verification",
+    "MuscleTech Platinum 100% Creatine (400 g): nutrition facts/ingredients marked unavailable pending label verification",
+    "MuscleBlaze Mass Gainer XXL: nutrition facts/ingredients marked unavailable pending label verification",
+    "Pure Nutrition BCAA Powder: nutrition facts/ingredients marked unavailable pending label verification"
+  ],
+  "errors": []
+}

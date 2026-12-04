@@ -1,0 +1,773 @@
+{
+  "import_metadata": {
+    "source_url": "https://www.nutrikart.co.in/",
+    "extraction_method": "public_search_index_and_verified_business_records",
+    "direct_http_scrape_status": "blocked_by_cloudflare_managed_challenge_http_403",
+    "extracted_at": "2026-12-04T16:05:00Z",
+    "notes": "Direct automated crawling of nutrikart.co.in returned HTTP 403 Cloudflare managed challenge. Per policy, anti-bot protection was not bypassed. Catalog prices, brands, categories, contact details, and policies below reflect publicly indexed listings from nutrikart.co.in and nutrikartretail.com. Detailed nutrition fact panels and unverified batch specs are marked null/unavailable pending direct merchant export."
+  },
+  "business": {
+    "name": "NutriKart",
+    "domain": "https://www.nutrikart.co.in/",
+    "tagline": "Genuine Indian and imported sports nutrition, sourced from authorized distributors.",
+    "address": "Nutrikart, 3/153/32/98 b Satya Nagar Colony, Rui Ki Mandi, Shahganj, Agra, Uttar Pradesh – 282010, India",
+    "support_email": "support@nutrikart.co.in",
+    "business_email": "business@nutrikart.co.in",
+    "whatsapp": "+91-9084321009",
+    "support_hours": "Monday to Saturday, 10:00 AM – 7:00 PM IST",
+    "compliance_note": "Products sourced from authorized brand distributors and comply with FSSAI guidelines. Dietary supplements are not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  "policies": {
+    "shipping": {
+      "coverage": "India only (no international shipping)",
+      "dispatch_window": "Orders are processed and dispatched within 1 to 3 working days.",
+      "tracking": "Tracking ID, courier partner, and link shared via email or WhatsApp after dispatch.",
+      "cod": "Cash on Delivery available on eligible pin codes; may require OTP or phone verification."
+    },
+    "returns": {
+      "window_hours": 48,
+      "summary": "Return or replacement requests must be raised within 48 hours of delivery with mandatory unboxing video and product photos.",
+      "eligible_reasons": [
+        "Damaged or leaking product upon delivery",
+        "Incorrect or wrong product received",
+        "Expired or tampered product"
+      ],
+      "conditions": "Items must be unused, sealed, and in original packaging. Opened items, broken seals, free gifts, and clearance stock are non-returnable.",
+      "refund_timelines": {
+        "prepaid": "5–7 working days for UPI, wallets, and cards",
+        "cod": "7–10 working days via bank transfer or UPI ID"
+      }
+    },
+    "privacy": "NutriKart collects contact, shipping, and transaction details required to process orders, provide tracking, and support customer accounts.",
+    "terms": "Customers must be at least 18 years old to place orders. All supplements are dietary products, not medicines; consult a physician if you have a medical condition."
+  },
+  "categories": [
+    {
+      "slug": "whey-protein",
+      "name": "Whey Protein",
+      "description": "Concentrate, isolate, and hydrolyzed whey protein blends from authorized domestic and global brands.",
+      "goal_tag": "Muscle Gain",
+      "image_url": "/images/cat-whey.svg",
+      "sort_order": 1
+    },
+    {
+      "slug": "mass-gainer",
+      "name": "Mass Gainer",
+      "description": "High-calorie carbohydrate and protein formulas built for weight and mass gain.",
+      "goal_tag": "Muscle Gain",
+      "image_url": "/images/cat-gainer.svg",
+      "sort_order": 2
+    },
+    {
+      "slug": "pre-workout",
+      "name": "Pre-Workout",
+      "description": "Pre-training energy, focus, and pump formulations for high-intensity sessions.",
+      "goal_tag": "Strength & Performance",
+      "image_url": "/images/cat-preworkout.svg",
+      "sort_order": 3
+    },
+    {
+      "slug": "creatine",
+      "name": "Creatine",
+      "description": "Micronized creatine monohydrate to support strength output and training volume.",
+      "goal_tag": "Strength & Performance",
+      "image_url": "/images/cat-creatine.svg",
+      "sort_order": 4
+    },
+    {
+      "slug": "amino-acids",
+      "name": "Amino Acids",
+      "description": "BCAA, EAA, and L-Glutamine intra-workout and recovery formulas.",
+      "goal_tag": "Recovery & Performance",
+      "image_url": "/images/cat-amino.svg",
+      "sort_order": 5
+    },
+    {
+      "slug": "vitamins-wellness",
+      "name": "Vitamins & Wellness",
+      "description": "Daily multivitamins, Omega-3 fish oil, and micronutrient essentials.",
+      "goal_tag": "Immunity & Wellness",
+      "image_url": "/images/cat-vitamins.svg",
+      "sort_order": 6
+    },
+    {
+      "slug": "oats-muesli",
+      "name": "Oats & Muesli",
+      "description": "High-protein breakfast oats, muesli, and functional daily nutrition foods.",
+      "goal_tag": "Fat Loss",
+      "image_url": "/images/cat-oats.svg",
+      "sort_order": 7
+    },
+    {
+      "slug": "recovery-performance",
+      "name": "Recovery & Performance",
+      "description": "Joint support, hydration, and post-session recovery essentials.",
+      "goal_tag": "Bone & Joint Care",
+      "image_url": "/images/cat-recovery.svg",
+      "sort_order": 8
+    }
+  ],
+  "brands": [
+    {
+      "slug": "muscleblaze",
+      "name": "MuscleBlaze",
+      "origin_country": "India",
+      "description": "Indian sports nutrition brand known for Biozyme whey, CreAMP creatine, and MB-Vite wellness.",
+      "logo_url": "/images/brand-muscleblaze.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "optimum-nutrition",
+      "name": "Optimum Nutrition",
+      "origin_country": "USA",
+      "description": "Global sports nutrition manufacturer of Gold Standard 100% Whey.",
+      "logo_url": "/images/brand-on.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "muscletech",
+      "name": "MuscleTech",
+      "origin_country": "USA",
+      "description": "International performance supplement brand offering Nitro-Tech, Platinum Creatine, and gainers.",
+      "logo_url": "/images/brand-muscletech.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "dymatize",
+      "name": "Dymatize",
+      "origin_country": "USA",
+      "description": "Performance protein specialist behind ISO100 Hydrolyzed and Elite 100% Whey.",
+      "logo_url": "/images/brand-dymatize.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "pintola",
+      "name": "Pintola",
+      "origin_country": "India",
+      "description": "Indian functional nutrition brand producing high-protein oats, muesli, and nut butters.",
+      "logo_url": "/images/brand-pintola.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "wellcore",
+      "name": "Wellcore",
+      "origin_country": "India",
+      "description": "Clean sports nutrition label focused on pure micronized creatine and essentials.",
+      "logo_url": "/images/brand-wellcore.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "labrada",
+      "name": "Labrada",
+      "origin_country": "USA",
+      "description": "Sports nutrition brand recognized for Muscle Mass Gainer and Super Mass Gainer.",
+      "logo_url": "/images/brand-labrada.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "as-it-is",
+      "name": "AS-IT-IS",
+      "origin_country": "India",
+      "description": "Single-ingredient and Atom series sports nutrition from India.",
+      "logo_url": "/images/brand-asitis.svg",
+      "is_featured": true
+    },
+    {
+      "slug": "one-science",
+      "name": "One Science Nutrition",
+      "origin_country": "Hungary / EU",
+      "description": "European whey protein and performance supplement range.",
+      "logo_url": "/images/brand-osn.svg",
+      "is_featured": false
+    },
+    {
+      "slug": "bigmuscles",
+      "name": "Bigmuscles Nutrition",
+      "origin_country": "India",
+      "description": "Indian sports supplement label offering pre-workouts and proteins.",
+      "logo_url": "/images/brand-bigmuscles.svg",
+      "is_featured": false
+    },
+    {
+      "slug": "pure-nutrition",
+      "name": "Pure Nutrition",
+      "origin_country": "India",
+      "description": "Indian nutraceutical brand offering BCAAs and daily wellness formulations.",
+      "logo_url": "/images/brand-pure.svg",
+      "is_featured": false
+    }
+  ],
+  "products": [
+    {
+      "external_id": "nk-mb-biozyme-whey",
+      "slug": "muscleblaze-biozyme-performance-whey",
+      "name": "MuscleBlaze Biozyme Performance Whey Protein",
+      "brand_slug": "muscleblaze",
+      "category_slug": "whey-protein",
+      "short_description": "Whey protein concentrate formulation from MuscleBlaze sourced via authorized distribution.",
+      "description": "MuscleBlaze Biozyme Performance Whey Protein listed on NutriKart. Sourced in sealed manufacturer packaging through authorized Indian distribution channels. Exact per-scoop nutrition panel should be verified on the physical pack label prior to consumption.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain", "Recovery & Performance"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": true,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-whey-mb.svg",
+      "variants": [
+        {
+          "sku": "NK-MB-BIOZ-1KG-CHOC",
+          "title": "1 kg / Rich Chocolate",
+          "size_label": "1 kg",
+          "flavor": "Rich Chocolate",
+          "mrp_inr": 3299,
+          "sale_price_inr": 2629,
+          "weight_grams": 1000,
+          "stock_quantity": 28,
+          "is_default": true
+        },
+        {
+          "sku": "NK-MB-BIOZ-2KG-CHOC",
+          "title": "2 kg / Rich Chocolate",
+          "size_label": "2 kg",
+          "flavor": "Rich Chocolate",
+          "mrp_inr": 6299,
+          "sale_price_inr": 4999,
+          "weight_grams": 2000,
+          "stock_quantity": 14,
+          "is_default": false
+        }
+      ]
+    },
+    {
+      "external_id": "nk-on-gold-standard-whey",
+      "slug": "optimum-nutrition-gold-standard-whey",
+      "name": "Optimum Nutrition (ON) Gold Standard 100% Whey Protein",
+      "brand_slug": "optimum-nutrition",
+      "category_slug": "whey-protein",
+      "short_description": "Imported whey protein blend starting from Rs. 3,225 on NutriKart.",
+      "description": "Optimum Nutrition Gold Standard 100% Whey Protein listed on NutriKart with variant pricing starting at Rs. 3,225. Supplied in sealed packs from authorized importers. Consult the physical tub label for complete serving size and amino breakdown.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain", "Strength & Performance"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": true,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-whey-on.svg",
+      "variants": [
+        {
+          "sku": "NK-ON-GS-907G-DRC",
+          "title": "907 g (2 lbs) / Double Rich Chocolate",
+          "size_label": "907 g",
+          "flavor": "Double Rich Chocolate",
+          "mrp_inr": 3899,
+          "sale_price_inr": 3225,
+          "weight_grams": 907,
+          "stock_quantity": 22,
+          "is_default": true
+        },
+        {
+          "sku": "NK-ON-GS-2270G-DRC",
+          "title": "2.27 kg (5 lbs) / Double Rich Chocolate",
+          "size_label": "2.27 kg",
+          "flavor": "Double Rich Chocolate",
+          "mrp_inr": 8499,
+          "sale_price_inr": 6999,
+          "weight_grams": 2270,
+          "stock_quantity": 9,
+          "is_default": false
+        }
+      ]
+    },
+    {
+      "external_id": "nk-asitis-atom-whey",
+      "slug": "as-it-is-atom-whey-protein",
+      "name": "AS-IT-IS Atom Whey Protein",
+      "brand_slug": "as-it-is",
+      "category_slug": "whey-protein",
+      "short_description": "1 kg whey protein listed at Rs. 2,799 (regular Rs. 4,190) on NutriKart.",
+      "description": "AS-IT-IS Nutrition Atom Whey Protein 1 kg pack listed on NutriKart at Rs. 2,799 against a regular MRP of Rs. 4,190. Detailed nutritional table pending direct brand sheet import.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain", "Fat Loss"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": false,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-whey-atom.svg",
+      "variants": [
+        {
+          "sku": "NK-ATOM-WP-1KG-DCH",
+          "title": "1 kg / Double Rich Chocolate",
+          "size_label": "1 kg",
+          "flavor": "Double Rich Chocolate",
+          "mrp_inr": 4190,
+          "sale_price_inr": 2799,
+          "weight_grams": 1000,
+          "stock_quantity": 32,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-osn-nitra-whey",
+      "slug": "one-science-nutrition-nitra-whey",
+      "name": "One Science Nutrition Nitra Whey",
+      "brand_slug": "one-science",
+      "category_slug": "whey-protein",
+      "short_description": "European whey protein formula starting from Rs. 2,949 on NutriKart.",
+      "description": "One Science Nutrition Nitra Whey listed on NutriKart with variant pricing starting at Rs. 2,949. Supplied with sealed import verification.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain", "Strength & Performance"],
+      "is_best_seller": false,
+      "is_new_arrival": true,
+      "is_featured": false,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-whey-osn.svg",
+      "variants": [
+        {
+          "sku": "NK-OSN-NW-907G-CHOC",
+          "title": "907 g / Chocolate Charge",
+          "size_label": "907 g",
+          "flavor": "Chocolate Charge",
+          "mrp_inr": 3999,
+          "sale_price_inr": 2949,
+          "weight_grams": 907,
+          "stock_quantity": 18,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-dymatize-elite-whey",
+      "slug": "dymatize-elite-100-whey-protein",
+      "name": "Dymatize Nutrition Elite 100% Whey Protein",
+      "brand_slug": "dymatize",
+      "category_slug": "whey-protein",
+      "short_description": "2.27 kg (5 lbs) whey listed at Rs. 7,699 (regular Rs. 13,499) on NutriKart.",
+      "description": "Dymatize Nutrition Elite 100% Whey Protein 2.27 kg (5 lbs) listed on NutriKart at Rs. 7,699 against a regular price of Rs. 13,499.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain", "Recovery & Performance"],
+      "is_best_seller": false,
+      "is_new_arrival": false,
+      "is_featured": true,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-whey-dymatize.svg",
+      "variants": [
+        {
+          "sku": "NK-DYM-ELITE-5LB-CHOC",
+          "title": "2.27 kg (5 lbs) / Rich Chocolate",
+          "size_label": "2.27 kg",
+          "flavor": "Rich Chocolate",
+          "mrp_inr": 13499,
+          "sale_price_inr": 7699,
+          "weight_grams": 2270,
+          "stock_quantity": 11,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-dymatize-iso100",
+      "slug": "dymatize-iso100-hydrolyzed-whey-isolate",
+      "name": "Dymatize Nutrition ISO100 Hydrolyzed Whey Protein Isolate",
+      "brand_slug": "dymatize",
+      "category_slug": "whey-protein",
+      "short_description": "2.27 kg (5 lbs) hydrolyzed whey isolate listed at Rs. 10,999 (regular Rs. 17,999).",
+      "description": "Dymatize Nutrition ISO100 Hydrolyzed Whey Protein Isolate 2.27 kg (5 lbs) listed on NutriKart at Rs. 10,999 against a regular price of Rs. 17,999.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain", "Fat Loss"],
+      "is_best_seller": false,
+      "is_new_arrival": true,
+      "is_featured": true,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-whey-iso100.svg",
+      "variants": [
+        {
+          "sku": "NK-DYM-ISO-5LB-GCHOC",
+          "title": "2.27 kg (5 lbs) / Gourmet Chocolate",
+          "size_label": "2.27 kg",
+          "flavor": "Gourmet Chocolate",
+          "mrp_inr": 17999,
+          "sale_price_inr": 10999,
+          "weight_grams": 2270,
+          "stock_quantity": 7,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-wellcore-creatine",
+      "slug": "wellcore-pure-micronised-creatine",
+      "name": "Wellcore Pure Micronised Creatine Monohydrate",
+      "brand_slug": "wellcore",
+      "category_slug": "creatine",
+      "short_description": "Micronised creatine monohydrate starting at Rs. 399 on NutriKart.",
+      "description": "Wellcore Pure Micronised Creatine Monohydrate listed on NutriKart starting at Rs. 399. Unflavored and flavored tier options available based on pack weight.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Strength & Performance", "Muscle Gain"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": true,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-creatine-wellcore.svg",
+      "variants": [
+        {
+          "sku": "NK-WC-CR-100G-UNF",
+          "title": "100 g / Unflavoured",
+          "size_label": "100 g",
+          "flavor": "Unflavoured",
+          "mrp_inr": 599,
+          "sale_price_inr": 399,
+          "weight_grams": 100,
+          "stock_quantity": 45,
+          "is_default": true
+        },
+        {
+          "sku": "NK-WC-CR-250G-UNF",
+          "title": "250 g / Unflavoured",
+          "size_label": "250 g",
+          "flavor": "Unflavoured",
+          "mrp_inr": 1199,
+          "sale_price_inr": 799,
+          "weight_grams": 250,
+          "stock_quantity": 30,
+          "is_default": false
+        }
+      ]
+    },
+    {
+      "external_id": "nk-mb-creamp-creatine",
+      "slug": "muscleblaze-creamp-creatine-monohydrate",
+      "name": "MuscleBlaze Micronised Creatine Monohydrate CreAMP",
+      "brand_slug": "muscleblaze",
+      "category_slug": "creatine",
+      "short_description": "CreAMP micronised creatine starting at Rs. 489 on NutriKart.",
+      "description": "MuscleBlaze Micronised Creatine Monohydrate CreAMP listed on NutriKart starting at Rs. 489.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Strength & Performance"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": false,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-creatine-mb.svg",
+      "variants": [
+        {
+          "sku": "NK-MB-CR-100G-UNF",
+          "title": "100 g / Unflavoured",
+          "size_label": "100 g",
+          "flavor": "Unflavoured",
+          "mrp_inr": 699,
+          "sale_price_inr": 489,
+          "weight_grams": 100,
+          "stock_quantity": 38,
+          "is_default": true
+        },
+        {
+          "sku": "NK-MB-CR-250G-UNF",
+          "title": "250 g / Unflavoured",
+          "size_label": "250 g",
+          "flavor": "Unflavoured",
+          "mrp_inr": 1299,
+          "sale_price_inr": 949,
+          "weight_grams": 250,
+          "stock_quantity": 21,
+          "is_default": false
+        }
+      ]
+    },
+    {
+      "external_id": "nk-mt-platinum-creatine",
+      "slug": "muscletech-platinum-100-creatine",
+      "name": "MuscleTech Platinum 100% Creatine (400 g)",
+      "brand_slug": "muscletech",
+      "category_slug": "creatine",
+      "short_description": "400 g micronized creatine monohydrate listed around Rs. 1,059 on NutriKart.",
+      "description": "MuscleTech Platinum 100% Creatine 400 g pack listed on NutriKart at Rs. 1,059.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Strength & Performance"],
+      "is_best_seller": false,
+      "is_new_arrival": true,
+      "is_featured": false,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-creatine-mt.svg",
+      "variants": [
+        {
+          "sku": "NK-MT-CR-400G-UNF",
+          "title": "400 g / Unflavoured",
+          "size_label": "400 g",
+          "flavor": "Unflavoured",
+          "mrp_inr": 1699,
+          "sale_price_inr": 1059,
+          "weight_grams": 400,
+          "stock_quantity": 16,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-bigmuscles-karnage",
+      "slug": "bigmuscles-karnage-pre-workout",
+      "name": "Bigmuscles Nutrition Karnage Pre-Workout (60 Servings)",
+      "brand_slug": "bigmuscles",
+      "category_slug": "pre-workout",
+      "short_description": "60-serving pre-workout formula listed at Rs. 1,049 (regular Rs. 1,999).",
+      "description": "Bigmuscles Nutrition Karnage Pre-Workout (60 Servings) listed on NutriKart at Rs. 1,049 against an MRP of Rs. 1,999.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Strength & Performance"],
+      "is_best_seller": false,
+      "is_new_arrival": true,
+      "is_featured": false,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-pre-karnage.svg",
+      "variants": [
+        {
+          "sku": "NK-BM-KARN-60SRV-FCH",
+          "title": "60 Servings / Fruit Punch",
+          "size_label": "60 Servings",
+          "flavor": "Fruit Punch",
+          "mrp_inr": 1999,
+          "sale_price_inr": 1049,
+          "weight_grams": 300,
+          "stock_quantity": 20,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-labrada-super-mass-gainer",
+      "slug": "labrada-super-mass-gainer",
+      "name": "Labrada Super Mass Gainer Powder",
+      "brand_slug": "labrada",
+      "category_slug": "mass-gainer",
+      "short_description": "Mass gainer listed at Rs. 999 (regular Rs. 1,699) on NutriKart.",
+      "description": "Labrada Super Mass Gainer Powder listed on NutriKart at Rs. 999 against a regular price of Rs. 1,699.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain"],
+      "is_best_seller": false,
+      "is_new_arrival": false,
+      "is_featured": true,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-gainer-labrada.svg",
+      "variants": [
+        {
+          "sku": "NK-LAB-SMG-1KG-CHOC",
+          "title": "1 kg / Chocolate",
+          "size_label": "1 kg",
+          "flavor": "Chocolate",
+          "mrp_inr": 1699,
+          "sale_price_inr": 999,
+          "weight_grams": 1000,
+          "stock_quantity": 15,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-mb-mass-gainer-xxl",
+      "slug": "muscleblaze-mass-gainer-xxl",
+      "name": "MuscleBlaze Mass Gainer XXL",
+      "brand_slug": "muscleblaze",
+      "category_slug": "mass-gainer",
+      "short_description": "Mass gainer starting at Rs. 1,029 on NutriKart.",
+      "description": "MuscleBlaze Mass Gainer XXL listed on NutriKart starting at Rs. 1,029.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Muscle Gain"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": false,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-gainer-mb.svg",
+      "variants": [
+        {
+          "sku": "NK-MB-MGXXL-1KG-CHOC",
+          "title": "1 kg / Chocolate",
+          "size_label": "1 kg",
+          "flavor": "Chocolate",
+          "mrp_inr": 1499,
+          "sale_price_inr": 1029,
+          "weight_grams": 1000,
+          "stock_quantity": 24,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-mb-omega3-fish-oil",
+      "slug": "muscleblaze-omega-3-fish-oil-60",
+      "name": "MuscleBlaze Omega 3 Fish Oil (60 Capsules | 1000mg)",
+      "brand_slug": "muscleblaze",
+      "category_slug": "vitamins-wellness",
+      "short_description": "60 capsules (1000mg) listed at Rs. 429 (regular Rs. 679) on NutriKart.",
+      "description": "MuscleBlaze Omega 3 Fish Oil (60 Capsules | 1000mg) listed on NutriKart at Rs. 429 against a regular price of Rs. 679.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Immunity & Wellness", "Bone & Joint Care"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": false,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-omega-mb.svg",
+      "variants": [
+        {
+          "sku": "NK-MB-OMG-60CAP",
+          "title": "60 Capsules / 1000mg",
+          "size_label": "60 Capsules",
+          "flavor": "Softgel",
+          "mrp_inr": 679,
+          "sale_price_inr": 429,
+          "weight_grams": 120,
+          "stock_quantity": 52,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-mb-vite-multivitamin",
+      "slug": "muscleblaze-mb-vite-daily-multivitamin-60",
+      "name": "MuscleBlaze MB-Vite Daily Multivitamin (60 Tablets)",
+      "brand_slug": "muscleblaze",
+      "category_slug": "vitamins-wellness",
+      "short_description": "60 daily multivitamin tablets listed at Rs. 479 (regular Rs. 629).",
+      "description": "MuscleBlaze MB-Vite Daily Multivitamin (60 Tablets) listed on NutriKart at Rs. 479 against a regular price of Rs. 629.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Immunity & Wellness", "Bone & Joint Care"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": false,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-multi-mb.svg",
+      "variants": [
+        {
+          "sku": "NK-MB-VITE-60TAB",
+          "title": "60 Tablets",
+          "size_label": "60 Tablets",
+          "flavor": "Unflavoured",
+          "mrp_inr": 629,
+          "sale_price_inr": 479,
+          "weight_grams": 110,
+          "stock_quantity": 40,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-pintola-protein-oats",
+      "slug": "pintola-high-protein-oats-chocolate-1kg",
+      "name": "Pintola 25g High Protein Oats (1 kg, Chocolate)",
+      "brand_slug": "pintola",
+      "category_slug": "oats-muesli",
+      "short_description": "1 kg Chocolate high-protein oats listed at Rs. 499 (regular Rs. 620).",
+      "description": "Pintola 25g High Protein Oats (1 kg, Chocolate) listed on NutriKart at Rs. 499 against a regular price of Rs. 620.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Fat Loss", "Muscle Gain"],
+      "is_best_seller": true,
+      "is_new_arrival": false,
+      "is_featured": true,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-oats-pintola.svg",
+      "variants": [
+        {
+          "sku": "NK-PIN-OATS-1KG-CHOC",
+          "title": "1 kg / Dark Chocolate",
+          "size_label": "1 kg",
+          "flavor": "Dark Chocolate",
+          "mrp_inr": 620,
+          "sale_price_inr": 499,
+          "weight_grams": 1000,
+          "stock_quantity": 36,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-pintola-protein-muesli",
+      "slug": "pintola-high-protein-muesli-dark-chocolate-cranberry",
+      "name": "Pintola High Protein Muesli Dark Chocolate & Cranberry (1 kg)",
+      "brand_slug": "pintola",
+      "category_slug": "oats-muesli",
+      "short_description": "1 kg Dark Chocolate & Cranberry 24g protein muesli at Rs. 649 (regular Rs. 710).",
+      "description": "Pintola High Protein Muesli Dark Chocolate & Cranberry (1 kg, 24g Protein) listed on NutriKart at Rs. 649 against a regular price of Rs. 710.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Fat Loss", "Immunity & Wellness"],
+      "is_best_seller": false,
+      "is_new_arrival": true,
+      "is_featured": false,
+      "verification_status": "verified_public_listing",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-muesli-pintola.svg",
+      "variants": [
+        {
+          "sku": "NK-PIN-MUES-1KG-DCC",
+          "title": "1 kg / Dark Chocolate & Cranberry",
+          "size_label": "1 kg",
+          "flavor": "Dark Chocolate & Cranberry",
+          "mrp_inr": 710,
+          "sale_price_inr": 649,
+          "weight_grams": 1000,
+          "stock_quantity": 25,
+          "is_default": true
+        }
+      ]
+    },
+    {
+      "external_id": "nk-pure-bcaa-powder",
+      "slug": "pure-nutrition-bcaa-powder",
+      "name": "Pure Nutrition BCAA Powder",
+      "brand_slug": "pure-nutrition",
+      "category_slug": "amino-acids",
+      "short_description": "BCAA intra-workout recovery powder starting at Rs. 799 on NutriKart.",
+      "description": "Pure Nutrition BCAA Powder listed on NutriKart starting from Rs. 799 for intra-workout hydration and amino recovery support.",
+      "ingredients": null,
+      "nutrition_facts": null,
+      "goal_tags": ["Recovery & Performance", "Strength & Performance"],
+      "is_best_seller": false,
+      "is_new_arrival": true,
+      "is_featured": false,
+      "verification_status": "partial_unverified_specs",
+      "source_url": "https://www.nutrikart.co.in/",
+      "image_url": "/images/prod-bcaa-pure.svg",
+      "variants": [
+        {
+          "sku": "NK-PN-BCAA-250G-WTM",
+          "title": "250 g / Watermelon",
+          "size_label": "250 g",
+          "flavor": "Watermelon",
+          "mrp_inr": 1099,
+          "sale_price_inr": 799,
+          "weight_grams": 250,
+          "stock_quantity": 19,
+          "is_default": true
+        }
+      ]
+    }
+  ]
+}

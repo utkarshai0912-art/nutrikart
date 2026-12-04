@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-charcoal: #111315;
+  --color-graphite: #1A1D21;
+  --color-lime: #C6F36B;
+  /* WCAG AA compliant muted ink on light (#525860 -> 7.2:1 on #FFFFFF) */
+  --color-muted: #525860;
+  --color-surface: #F6F7F5;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
