@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { apiFetch, setCrossOriginToken } from '../lib/api';
+import { apiFetch } from '../lib/api';
 import type { AppRole, AuthUser } from '../types';
 
 interface AuthContextValue {
@@ -40,11 +40,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshUser]);
 
   const login = async (email: string, password: string): Promise<AuthUser> => {
-    const data = await apiFetch<{ user: AuthUser; token?: string }>('/api/auth/login', {
+    const data = await apiFetch<{ user: AuthUser }>('/api/auth/login', {
       method: 'POST',
       bodyJson: { email, password },
     });
-    setCrossOriginToken(data.token ?? null);
     setUser(data.user);
     return data.user;
   };
@@ -55,18 +54,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     phone?: string;
     password: string;
   }): Promise<AuthUser> => {
-    const data = await apiFetch<{ user: AuthUser; token?: string }>('/api/auth/signup', {
+    const data = await apiFetch<{ user: AuthUser }>('/api/auth/signup', {
       method: 'POST',
       bodyJson: payload,
     });
-    setCrossOriginToken(data.token ?? null);
     setUser(data.user);
     return data.user;
   };
 
   const logout = async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' });
-    setCrossOriginToken(null);
     setUser(null);
   };
 

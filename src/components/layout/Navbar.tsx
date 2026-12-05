@@ -6,7 +6,6 @@ import {
   LayoutGrid,
   Menu,
   Search,
-  ShieldCheck,
   ShoppingBag,
   User,
   X,
@@ -33,7 +32,7 @@ export function Navbar({
   categories?: Category[];
   onOpenAI: () => void;
 }) {
-  const { user, hasStaffAccess } = useAuth();
+  const { user } = useAuth();
   const { cart, setDrawerOpen } = useCart();
   const { pathname, search, navigate } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -234,20 +233,6 @@ export function Navbar({
               <Bot className="w-3.5 h-3.5" aria-hidden="true" />
               <span>AI Stack Assistant</span>
             </button>
-            <span className="text-white/20" aria-hidden="true">
-              |
-            </span>
-            <Link
-              to="/admin"
-              className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
-                hasStaffAccess
-                  ? 'text-[#39F06A]'
-                  : 'text-[#A7B0AA] hover:text-white'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Admin</span>
-            </Link>
           </div>
         </div>
       </div>
@@ -316,14 +301,6 @@ export function Navbar({
             >
               <Heart className="w-4 h-4 text-[#39F06A]" />
               Wishlist
-            </Link>
-            <Link
-              to="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#064E2B] text-white text-sm font-semibold flex items-center gap-2"
-            >
-              <ShieldCheck className="w-4 h-4 text-[#39F06A]" />
-              Admin Portal
             </Link>
           </div>
         </div>

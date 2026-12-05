@@ -1,18 +1,4 @@
-import { handleStaticFallback } from './netlifyFallback';
-
 const CART_SESSION_KEY = 'nk_cart_session_token';
-const AUTH_TOKEN_KEY = 'nk_cross_origin_token';
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-
-export function setCrossOriginToken(token: string | null): void {
-  if (!API_BASE) return;
-  try {
-    if (token) sessionStorage.setItem(AUTH_TOKEN_KEY, token);
-    else sessionStorage.removeItem(AUTH_TOKEN_KEY);
-  } catch {
-    // ignore storage errors
-  }
-}
 
 export function getCartSessionToken(): string {
   let token = localStorage.getItem(CART_SESSION_KEY);
@@ -39,10 +25,6 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const headers = new Headers(options.headers || {});
   headers.set('x-cart-session', getCartSessionToken());
-  if (API_BASE && !headers.has('Authorization')) {
-    const token = sessionStorage.getItem(AUTH_TOKEN_KEY);
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-  }
 
   let body = options.body;
   if (options.bodyJson !== undefined) {
@@ -50,18 +32,12 @@ export async function apiFetch<T>(
     body = JSON.stringify(options.bodyJson);
   }
 
-  const targetUrl = path.startsWith('http') ? path : `${API_BASE}${path}`;
-  const res = await fetch(targetUrl, {
+  const res = await fetch(path, {
     ...options,
     headers,
     body,
     credentials: 'include',
   });
-
-  const contentType = res.headers.get('content-type') || '';
-  if (!API_BASE && (res.status === 404 || contentType.includes('text/html'))) {
-    return handleStaticFallback(path, options) as T;
-  }
 
   const text = await res.text();
   let data: unknown = null;
