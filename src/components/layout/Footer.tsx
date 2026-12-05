@@ -40,7 +40,7 @@ export function Footer() {
         {/* Brand column */}
         <div className="lg:col-span-4 space-y-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#39F06A] to-[#16C75A] text-[#050807] flex items-center justify-center font-display font-black text-lg tracking-tighter">
+            <span className="w-9 h-9 rounded-xl bg-[#39F06A] text-[#050807] flex items-center justify-center font-display font-black text-lg tracking-tighter shrink-0">
               N
             </span>
             <div>
@@ -84,7 +84,7 @@ export function Footer() {
               <button
                 type="button"
                 onClick={triggerCookieSettings}
-                className="hover:text-[#39F06A] underline underline-offset-4 cursor-pointer transition-colors"
+                className="hover:text-[#39F06A] underline underline-offset-4 cursor-pointer transition-colors whitespace-nowrap"
               >
                 Cookie Preferences
               </button>

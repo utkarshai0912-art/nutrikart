@@ -52,7 +52,7 @@ export function Navbar({
       {/* Main Header Row */}
       <div className="nk-wrap h-[72px] flex items-center justify-between gap-4 lg:gap-8">
         <Link to="/" className="flex items-center gap-2.5 shrink-0 min-h-[44px]">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#39F06A] to-[#16C75A] text-[#050807] flex items-center justify-center font-display font-black text-lg tracking-tighter shadow-sm">
+          <span className="w-9 h-9 rounded-xl bg-[#39F06A] text-[#050807] flex items-center justify-center font-display font-black text-lg tracking-tighter shadow-sm shrink-0">
             N
           </span>
           <div className="leading-tight">
@@ -149,7 +149,7 @@ export function Navbar({
                 type="button"
                 onClick={() => setCatMenuOpen((v) => !v)}
                 aria-expanded={catMenuOpen}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#0C8A3E] hover:bg-[#16C75A] hover:text-[#050807] text-white text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 whitespace-nowrap px-4 py-1.5 rounded-lg bg-[#0C8A3E] hover:bg-[#16C75A] hover:text-[#050807] text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>All Categories</span>

@@ -87,7 +87,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
       <div className="nk-wrap flex justify-center">
       <div className="w-full max-w-md p-8 rounded-2xl border border-black/10 bg-white shadow-sm space-y-6">
         <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#39F06A] to-[#16C75A] text-[#050807] flex items-center justify-center font-display font-black text-sm">
+          <span className="w-8 h-8 rounded-lg bg-[#39F06A] text-[#050807] flex items-center justify-center font-display font-black text-sm shrink-0">
             N
           </span>
           <span className="text-xs font-extrabold uppercase tracking-wider text-[#0C8A3E]">

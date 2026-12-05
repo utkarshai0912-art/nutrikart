@@ -1,3 +1,5 @@
+import { handleStaticFallback } from './netlifyFallback';
+
 const CART_SESSION_KEY = 'nk_cart_session_token';
 const AUTH_TOKEN_KEY = 'nk_cross_origin_token';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
@@ -55,6 +57,11 @@ export async function apiFetch<T>(
     body,
     credentials: 'include',
   });
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!API_BASE && (res.status === 404 || contentType.includes('text/html'))) {
+    return handleStaticFallback(path, options) as T;
+  }
 
   const text = await res.text();
   let data: unknown = null;

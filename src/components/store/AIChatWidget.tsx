@@ -168,7 +168,7 @@ export function AIChatWidget({
             onOpenChange(true);
           }}
           aria-label="Open NutriKart AI Shopping Assistant"
-          className="nk-btn fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-4 min-h-[48px] rounded-full bg-[#050807] text-white shadow-xl border border-[#16C75A]/40 hover:bg-[#101713] hover:-translate-y-0.5 cursor-pointer"
+          className="nk-btn fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 flex items-center gap-2 px-3.5 min-h-[44px] rounded-full bg-[#050807] text-white shadow-xl border border-[#16C75A]/40 hover:bg-[#101713] hover:-translate-y-0.5 cursor-pointer"
         >
           <span className="w-7 h-7 rounded-full bg-[#39F06A] text-[#050807] flex items-center justify-center">
             <Bot className="w-4 h-4" />

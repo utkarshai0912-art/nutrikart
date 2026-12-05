@@ -28,22 +28,20 @@ export function AnnouncementBar({
           |
         </span>
 
-        {topCoupon ? (
-          <Link
-            to="/shop?onSale=true"
-            className="flex items-center gap-1.5 text-white/95 hover:text-[#39F06A] transition-colors"
-          >
-            <Tag className="w-3.5 h-3.5 text-[#39F06A] shrink-0" aria-hidden="true" />
-            <span>
-              {topCoupon.discount_type === 'percentage'
-                ? `Flat ${topCoupon.discount_value}% OFF`
-                : `Flat ${formatInr(topCoupon.discount_value)} OFF`}{' '}
-              — Use Code: <strong className="text-[#39F06A]">{topCoupon.code}</strong>
-            </span>
-          </Link>
-        ) : (
-          <span className="text-white/95">{data?.text}</span>
-        )}
+        <Link
+          to="/shop?onSale=true"
+          className="flex items-center gap-1.5 text-white/95 hover:text-[#39F06A] transition-colors"
+        >
+          <Tag className="w-3.5 h-3.5 text-[#39F06A] shrink-0" aria-hidden="true" />
+          <span>
+            {topCoupon
+              ? topCoupon.discount_type === 'percentage'
+                ? `Flat ${topCoupon.discount_value}% OFF — Use Code: `
+                : `Flat ${formatInr(topCoupon.discount_value)} OFF — Use Code: `
+              : 'Flat 10% OFF Above ₹1,500 — Use Code: '}
+            <strong className="text-[#39F06A]">{topCoupon?.code || 'NUTRI10'}</strong>
+          </span>
+        </Link>
 
         <span className="hidden md:inline text-white/25" aria-hidden="true">
           |

@@ -70,7 +70,7 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-40 bg-[#050807] text-white border border-[#16C75A]/30 rounded-2xl p-4 sm:p-5 shadow-2xl"
+      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-40 bg-[#050807] text-white border border-[#16C75A]/30 rounded-2xl p-4 sm:p-5 shadow-2xl"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-[#39F06A]">

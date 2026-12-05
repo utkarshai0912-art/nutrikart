@@ -11,7 +11,7 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const base =
-    'nk-btn inline-flex items-center justify-center gap-2 font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16C75A] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'nk-btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16C75A] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   const variants = {
     primary: 'bg-[#0C8A3E] text-white hover:bg-[#064E2B]',
     emerald: 'bg-[#0C8A3E] text-white hover:bg-[#064E2B]',
