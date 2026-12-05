@@ -48,6 +48,36 @@ const RASTER_LOGOS = [
     file: 'brand-pure.webp',
     url: 'https://purenutrition.in/cdn/shop/files/PN_Natural_treasures_logo.webp?v=1754976988&width=400',
   },
+  {
+    slug: 'alpino',
+    file: 'brand-alpino.webp',
+    url: 'https://alpino.store/cdn/shop/files/Alpino_Logo_Og_White.png?v=1661767608',
+  },
+  {
+    slug: 'myfitness',
+    file: 'brand-myfitness.webp',
+    url: 'https://myfitness.in/cdn/shop/files/MF-X-PF-New-Logo_1.png?format=webp&v=1790144172&width=600',
+  },
+  {
+    slug: 'avvatar',
+    file: 'brand-avvatar.webp',
+    url: 'https://www.avvatarindia.com/assets/images/new/logo.png',
+  },
+  {
+    slug: 'gnc',
+    file: 'brand-gnc.webp',
+    url: 'https://www.guardian.in/cdn/shop/files/GNC-red-logo.png?v=1738825812&width=296',
+  },
+  {
+    slug: 'doctors-choice',
+    file: 'brand-doctorschoice.webp',
+    url: 'https://thedrchoice.com/cdn/shop/files/New_Project_1.png?v=1776104139&width=480',
+  },
+  {
+    slug: 'dexter-jackson',
+    file: 'brand-dexterjackson.webp',
+    url: 'https://cdn.shopify.com/s/files/1/0579/9460/8813/files/DJSS_NewLogo.png?height=628&pad_color=ffffff&v=1625561640&width=1200',
+  },
 ];
 
 for (const item of RASTER_LOGOS) {

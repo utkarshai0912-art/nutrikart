@@ -16,6 +16,7 @@ import { formatDate, formatInr } from '../lib/format';
 import { Link, useRouter } from '../lib/router';
 import type { StorefrontData } from '../types';
 import { ProductCard } from '../components/store/ProductCard';
+import { TopBrandsMarquee } from '../components/store/TopBrandsMarquee';
 import { Button, Skeleton } from '../components/ui/Primitives';
 
 export function HomePage({
@@ -62,6 +63,9 @@ export function HomePage({
 
   return (
     <div className="bg-white text-[#050807]">
+      {/* C2. Running Top Brands Logo Marquee Strip */}
+      <TopBrandsMarquee brands={storefront?.brands || []} />
+
       {/* D. Cinematic Forest-Green & Black Hero Banner */}
       <section className="relative nk-hero-bg text-white overflow-hidden border-b border-white/10">
         {/* Athlete visual positioned on the right with clean dark fade */}

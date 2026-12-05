@@ -224,13 +224,13 @@ export function Navbar({
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={onOpenAI}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#39F06A] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#39F06A] hover:text-white transition-colors cursor-pointer"
             >
-              <Bot className="w-3.5 h-3.5" aria-hidden="true" />
+              <Bot className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>AI Stack Assistant</span>
             </button>
           </div>

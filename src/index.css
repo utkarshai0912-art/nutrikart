@@ -144,11 +144,37 @@
     linear-gradient(105deg, #050807 0%, #064E2B 55%, #050807 100%);
 }
 
+/* Continuous horizontal running marquee for Top Brands & top announcement ticker */
+@keyframes nkMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.nk-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: nkMarquee var(--nk-marquee-duration, 38s) linear infinite;
+}
+
+.nk-marquee-wrap:hover .nk-marquee-track,
+.nk-marquee-wrap:focus-within .nk-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .nk-hero-enter {
+    animation: none;
+  }
+  .nk-marquee-track {
     animation: none;
   }
   .nk-card,

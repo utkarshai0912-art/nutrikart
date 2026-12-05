@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from '../lib/router';
+import { PARTNER_BRAND_SHOWCASE } from '../lib/topBrands';
 import type { Brand, Category } from '../types';
 
 export function CategoriesPage({ categories }: { categories: Category[] }) {
@@ -122,6 +123,66 @@ export function BrandsPage({ brands }: { brands: Brand[] }) {
             </Link>
           ))}
         </div>
+
+        {/* Additional NutriKart Partner Brands Directory */}
+        <section id="partner-brands" className="pt-6 border-t border-black/10 space-y-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0C8A3E]">
+              Expanded Brand Directory
+            </p>
+            <h2 className="text-2xl font-display font-black text-[#050807] mt-1">
+              More Featured Indian &amp; Global Labels
+            </h2>
+            <p className="text-sm text-[#525860] mt-1.5 leading-relaxed">
+              Popular nutrition brands showcased in the top brand strip — message us for bulk or
+              upcoming batch availability.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {PARTNER_BRAND_SHOWCASE.map((partner) => (
+              <div
+                key={partner.slug}
+                className="rounded-2xl bg-white border border-black/10 p-5 shadow-xs flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="h-14 px-3 py-2 rounded-xl bg-white border border-black/8 flex items-center justify-center">
+                      <img
+                        src={partner.logo_url}
+                        alt={`${partner.name} official logo`}
+                        loading="lazy"
+                        decoding="async"
+                        width={160}
+                        height={52}
+                        className="max-h-10 max-w-[140px] w-auto h-auto object-contain"
+                      />
+                    </div>
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#F5F7F5] border border-black/10 text-[#050807] shrink-0">
+                      {partner.origin_country}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-display font-extrabold text-base text-[#050807]">
+                      {partner.name}
+                    </h3>
+                    <p className="text-xs text-[#525860] leading-relaxed mt-1">{partner.focus}</p>
+                  </div>
+                </div>
+                <div className="pt-3 border-t border-black/8 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#525860]">Partner Showcase Brand</span>
+                  <Link
+                    to="/shop"
+                    className="font-bold text-[#064E2B] hover:text-[#0C8A3E] inline-flex items-center gap-1"
+                  >
+                    <span>Browse Stock</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
