@@ -127,7 +127,7 @@ export function AccountPage({ defaultTab }: { defaultTab?: string }) {
             type="button"
             onClick={() => setTab(id)}
             className={`min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer tabular-nums ${
-              tab === id ? 'bg-[#111315] text-white' : 'bg-[#F6F7F5] text-[#111315] hover:bg-black/10'
+              tab === id ? 'bg-[#050807] text-[#39F06A]' : 'bg-[#F5F7F5] text-[#050807] hover:bg-black/10'
             }`}
           >
             {label}

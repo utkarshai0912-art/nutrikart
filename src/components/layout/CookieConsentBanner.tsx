@@ -70,10 +70,10 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-40 bg-[#111315] text-white border border-white/15 rounded-2xl p-4 sm:p-5 shadow-2xl"
+      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-40 bg-[#050807] text-white border border-[#16C75A]/30 rounded-2xl p-4 sm:p-5 shadow-2xl"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-[#C6F36B]">
+        <div className="flex items-center gap-2 text-[#39F06A]">
           <Cookie className="w-4 h-4 shrink-0" aria-hidden="true" />
           <h2 className="text-sm font-bold text-white">Cookie & Privacy Preferences</h2>
         </div>
@@ -90,7 +90,7 @@ export function CookieConsentBanner() {
       <p className="text-xs text-neutral-300 mt-2 leading-relaxed">
         NutriKart uses essential cookies for sign-in sessions and cart persistence, plus optional
         first-party analytics to understand page load and catalog usage. See our{' '}
-        <Link to="/privacy" className="text-[#C6F36B] underline underline-offset-2">
+        <Link to="/privacy" className="text-[#39F06A] underline underline-offset-2">
           Privacy Policy
         </Link>
         .

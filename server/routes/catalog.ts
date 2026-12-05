@@ -158,6 +158,38 @@ catalogRouter.get('/storefront', (_req, res) => {
       .all() as unknown as ProductSummaryRow[]
   ).map(mapProductSummary);
 
+  const recentReviews = db
+    .prepare(
+      `SELECT r.id, r.author_name, r.rating, r.title, r.body, r.is_verified_purchase, r.created_at,
+              p.name AS product_name, p.slug AS product_slug
+       FROM reviews r
+       JOIN products p ON p.id = r.product_id
+       WHERE r.is_approved = 1 AND p.is_published = 1
+       ORDER BY r.created_at DESC
+       LIMIT 6`
+    )
+    .all();
+
+  const activeCoupons = db
+    .prepare(
+      `SELECT code, description, discount_type, discount_value, min_order_paise
+       FROM coupons
+       WHERE is_active = 1
+         AND (expires_at IS NULL OR datetime(expires_at) > datetime('now'))
+       ORDER BY created_at DESC
+       LIMIT 4`
+    )
+    .all();
+
+  const maxDiscRow = db
+    .prepare(
+      `SELECT MAX(CAST(ROUND(((pv.mrp_paise - pv.sale_price_paise) * 100.0) / pv.mrp_paise) AS INTEGER)) AS max_discount
+       FROM product_variants pv
+       JOIN products p ON p.id = pv.product_id
+       WHERE p.is_published = 1 AND pv.is_active = 1 AND pv.mrp_paise > pv.sale_price_paise`
+    )
+    .get() as { max_discount: number | null } | undefined;
+
   res.json({
     announcementBar: parseSettingsRow('announcement_bar'),
     cmsHome: parseSettingsRow('cms_home'),
@@ -168,6 +200,9 @@ catalogRouter.get('/storefront', (_req, res) => {
     brands,
     bestSellers,
     newArrivals,
+    recentReviews,
+    activeCoupons,
+    maxDiscountPercent: maxDiscRow?.max_discount ?? 0,
   });
 });
 

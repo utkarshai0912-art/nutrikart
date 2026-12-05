@@ -390,13 +390,13 @@ export function CheckoutPage() {
           <h1 className="text-3xl font-display font-extrabold text-[#111315] mt-1">Checkout</h1>
         </div>
         <ol className="flex items-center gap-2 text-xs font-semibold tabular-nums">
-          <li className="px-3 py-1.5 rounded-lg bg-[#111315] text-white">1. Delivery Address</li>
+          <li className="px-3 py-1.5 rounded-lg bg-[#0C8A3E] text-white">1. Delivery Address</li>
           <span className="text-[#525860]">→</span>
-          <li className="px-3 py-1.5 rounded-lg bg-[#F6F7F5] text-[#111315] border border-black/10">
+          <li className="px-3 py-1.5 rounded-lg bg-[#F5F7F5] text-[#050807] border border-black/10">
             2. Payment
           </li>
           <span className="text-[#525860]">→</span>
-          <li className="px-3 py-1.5 rounded-lg bg-[#F6F7F5] text-[#525860] border border-black/10">
+          <li className="px-3 py-1.5 rounded-lg bg-[#F5F7F5] text-[#525860] border border-black/10">
             3. Confirmed
           </li>
         </ol>

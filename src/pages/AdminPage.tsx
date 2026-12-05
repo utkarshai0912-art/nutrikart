@@ -288,10 +288,10 @@ export function AdminPage() {
 
   if (!user || !hasStaffAccess) {
     return (
-      <div className="min-h-[82vh] bg-[#111315] flex items-center justify-center px-4 py-16">
+      <div className="min-h-[82vh] nk-hero-bg flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md bg-white border border-white/15 rounded-2xl p-7 sm:p-8 shadow-2xl space-y-6">
           <div className="flex items-center gap-3">
-            <span className="w-11 h-11 rounded-xl bg-[#111315] text-[#C6F36B] flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-xl bg-[#050807] text-[#39F06A] flex items-center justify-center shrink-0">
               <Shield className="w-5 h-5" />
             </span>
             <div>
@@ -392,10 +392,10 @@ export function AdminPage() {
       <aside
         className={`${
           mobileNav ? 'block' : 'hidden'
-        } lg:block w-full lg:w-64 bg-[#111315] text-white shrink-0 p-4 space-y-1`}
+        } lg:block w-full lg:w-64 bg-[#050807] text-white shrink-0 p-4 space-y-1 border-r border-white/10`}
       >
         <div className="px-3 py-3 mb-3 border-b border-white/10">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#C6F36B]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#39F06A]">
             Operations Console
           </p>
           <p className="text-xs text-[#B2B8C2] mt-1 truncate">{user.email}</p>
@@ -415,8 +415,8 @@ export function AdminPage() {
               }}
               className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#C6F36B] text-[#111315]'
-                  : 'text-neutral-300 hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#39F06A] text-[#050807]'
+                  : 'text-neutral-300 hover:bg-[#101713] hover:text-white'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />

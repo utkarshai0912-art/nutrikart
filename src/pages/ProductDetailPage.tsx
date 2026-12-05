@@ -169,7 +169,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Crisp Pure-White Studio Image Stage */}
-        <div className="lg:col-span-6 lg:sticky lg:top-[96px]">
+        <div className="lg:col-span-6 lg:sticky lg:top-[132px]">
           <div
             onClick={() => setZoomed(!zoomed)}
             className="relative bg-white border border-black/10 rounded-2xl aspect-square overflow-hidden cursor-zoom-in flex items-center justify-center"
@@ -195,7 +195,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         <div className="lg:col-span-6 space-y-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="dark">{product.brand.name}</Badge>
+              <Badge tone="emerald">{product.brand.name}</Badge>
               <Badge tone="neutral">{product.category.name}</Badge>
               {activeVariant && activeVariant.discountPercent > 0 && (
                 <Badge tone="lime">{activeVariant.discountPercent}% OFF</Badge>
@@ -260,8 +260,8 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                     onClick={() => setSelectedVariantId(v.id)}
                     className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer tabular-nums ${
                       selected
-                        ? 'bg-[#111315] text-white border-[#111315]'
-                        : 'bg-white text-[#111315] border-black/15 hover:border-[#111315]'
+                        ? 'bg-[#050807] text-[#39F06A] border-[#050807]'
+                        : 'bg-white text-[#050807] border-black/15 hover:border-[#0C8A3E]'
                     }`}
                   >
                     {v.title} · {formatInr(v.salePricePaise)}

@@ -204,8 +204,8 @@ function AppShell() {
           noIndex={meta.noIndex}
         />
       )}
-      {!isAdminRoute && <AnnouncementBar data={storefront?.announcementBar || null} />}
-      <Navbar onOpenAI={() => setAiOpen(true)} />
+      {!isAdminRoute && <AnnouncementBar storefront={storefront} />}
+      <Navbar categories={storefront?.categories || []} onOpenAI={() => setAiOpen(true)} />
       <main id="main-content" className="flex-1">
         {content}
       </main>

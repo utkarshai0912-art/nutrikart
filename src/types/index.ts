@@ -150,8 +150,31 @@ export interface StorefrontData {
     privacy: string;
     terms: string;
   } | null;
+  shippingTax?: {
+    freeShippingThresholdPaise: number;
+    standardShippingPaise: number;
+  } | null;
   categories: Category[];
   brands: Brand[];
   bestSellers: ProductSummary[];
   newArrivals: ProductSummary[];
+  recentReviews?: Array<{
+    id: string;
+    author_name: string;
+    rating: number;
+    title: string | null;
+    body: string;
+    is_verified_purchase: number;
+    created_at: string;
+    product_name: string;
+    product_slug: string;
+  }>;
+  activeCoupons?: Array<{
+    code: string;
+    description: string | null;
+    discount_type: string;
+    discount_value: number;
+    min_order_paise: number;
+  }>;
+  maxDiscountPercent?: number;
 }

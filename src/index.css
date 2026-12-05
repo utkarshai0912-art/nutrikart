@@ -1,12 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-charcoal: #111315;
-  --color-graphite: #1A1D21;
-  --color-lime: #C6F36B;
-  /* WCAG AA compliant muted ink on light (#525860 -> 7.18:1 on #FFFFFF) */
+  --color-ink: #050807;
+  --color-pine: #101713;
+  --color-forest: #064E2B;
+  --color-emerald: #16C75A;
+  --color-bright: #39F06A;
+  --color-surface: #F5F7F5;
+  /* Legacy aliases mapped to the forest-green & emerald design system */
+  --color-charcoal: #050807;
+  --color-graphite: #101713;
+  --color-lime: #39F06A;
   --color-muted: #525860;
-  --color-surface: #F6F7F5;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
@@ -22,7 +27,7 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: #111315;
+    color: #050807;
     background-color: #ffffff;
   }
 
@@ -43,24 +48,24 @@
 
 .nk-wrap {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1320px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
 @media (min-width: 640px) {
   .nk-wrap {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .nk-wrap {
-    padding-left: 3rem;
-    padding-right: 3rem;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
   }
 }
 
@@ -72,19 +77,19 @@
   z-index: 100;
   padding: 0.625rem 1rem;
   border-radius: 0.75rem;
-  background-color: #C6F36B;
-  color: #111315;
+  background-color: #39F06A;
+  color: #050807;
   font-size: 0.875rem;
   font-weight: 700;
 }
 
 .skip-link:focus {
   left: 1rem;
-  outline: 2px solid #111315;
+  outline: 2px solid #050807;
   outline-offset: 2px;
 }
 
-/* Layer 1: Staggered hero entrance (plays once on mount, clean rest state) */
+/* Hero staggered reveal */
 @keyframes nkHeroRise {
   from {
     opacity: 0;
@@ -100,13 +105,13 @@
   animation: nkHeroRise 0.85s var(--ease-enter) var(--d, 0ms) both;
 }
 
-/* Layer 3: Interactive card lift + crisp studio image scale */
+/* Card & tile micro-interactions */
 .nk-card {
-  transition: transform 150ms var(--ease-ui), border-color 150ms var(--ease-ui), box-shadow 150ms var(--ease-ui);
+  transition: transform 160ms var(--ease-ui), border-color 160ms var(--ease-ui), box-shadow 160ms var(--ease-ui);
 }
 
 .nk-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
 .nk-zoom {
@@ -115,10 +120,9 @@
 
 .nk-card:hover .nk-zoom,
 .nk-tile:hover .nk-zoom {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 
-/* Tactile press feedback */
 .nk-btn {
   transition: transform 90ms var(--ease-ui), background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), color 140ms var(--ease-ui);
 }
@@ -127,27 +131,17 @@
   transform: scale(0.985);
 }
 
-/* Animated hairline link underline */
-.nk-link {
-  position: relative;
+/* Subtle emerald hero lighting aura */
+.nk-hero-bg {
+  background:
+    radial-gradient(65% 80% at 62% 52%, rgba(22, 199, 90, 0.22) 0%, rgba(6, 78, 43, 0.34) 38%, rgba(5, 8, 7, 0.96) 78%),
+    linear-gradient(125deg, #050807 0%, #071910 50%, #050807 100%);
 }
 
-.nk-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1.5px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 160ms var(--ease-ui);
-}
-
-.nk-link:hover::after,
-.nk-link[aria-current="page"]::after {
-  transform: scaleX(1);
+.nk-stack-bg {
+  background:
+    radial-gradient(48% 95% at 50% 55%, rgba(22, 199, 90, 0.26) 0%, rgba(6, 78, 43, 0.45) 45%, #07130c 85%),
+    linear-gradient(105deg, #050807 0%, #064E2B 55%, #050807 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -159,8 +153,7 @@
   }
   .nk-card,
   .nk-zoom,
-  .nk-btn,
-  .nk-link::after {
+  .nk-btn {
     transition: none;
   }
   .nk-card:hover,

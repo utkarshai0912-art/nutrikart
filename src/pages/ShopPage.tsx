@@ -226,19 +226,20 @@ export function ShopPage({
   );
 
   return (
-    <div className="nk-wrap py-10 sm:py-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/10">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
-            Verified Inventory
-          </p>
-          <h1 className="text-2xl sm:text-4xl font-display font-extrabold text-[#111315] mt-1">
-            {goal ? `${goal} Supplements` : onSale ? 'Active Offers' : 'Supplement Catalog'}
-          </h1>
-          <p className="text-sm text-[#525860] mt-1 tabular-nums">
-            {total} verified listing{total === 1 ? '' : 's'} available
-          </p>
-        </div>
+    <div className="bg-[#F5F7F5] min-h-[80vh] py-10 sm:py-12">
+      <div className="nk-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/10">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0C8A3E]">
+              Verified Catalog
+            </p>
+            <h1 className="text-2xl sm:text-4xl font-display font-black text-[#050807] mt-1">
+              {goal ? `${goal} Supplements` : onSale ? 'Active Offers' : 'Supplement Catalog'}
+            </h1>
+            <p className="text-sm text-[#525860] mt-1 tabular-nums">
+              {total} verified listing{total === 1 ? '' : 's'} available
+            </p>
+          </div>
 
         <div className="flex items-center gap-3">
           <Button
@@ -294,10 +295,10 @@ export function ShopPage({
             key={pill.label}
             type="button"
             onClick={pill.onClick}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
               pill.active
-                ? 'bg-[#111315] text-white border-[#111315]'
-                : 'bg-[#F6F7F5] text-[#111315] border-black/10 hover:border-[#111315]'
+                ? 'bg-[#050807] text-[#39F06A] border-[#050807]'
+                : 'bg-white text-[#050807] border-black/10 hover:border-[#0C8A3E]'
             }`}
           >
             {pill.label}
@@ -335,7 +336,7 @@ export function ShopPage({
       )}
 
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <aside className="hidden lg:block lg:col-span-3 bg-[#F6F7F5] p-6 rounded-2xl border border-black/10 sticky top-[96px]">
+        <aside className="hidden lg:block lg:col-span-3 bg-white p-6 rounded-2xl border border-black/10 shadow-xs sticky top-[132px]">
           {filterSidebar}
         </aside>
 
@@ -389,6 +390,7 @@ export function ShopPage({
             </>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

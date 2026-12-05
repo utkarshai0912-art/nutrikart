@@ -16,7 +16,7 @@ export function NotFoundPage() {
   return (
     <section className="nk-wrap py-24 text-center">
       <div className="max-w-2xl mx-auto space-y-6">
-        <p className="inline-block px-3.5 py-1 rounded-lg bg-[#111315] text-[#C6F36B] text-xs font-bold tracking-widest uppercase tabular-nums">
+        <p className="inline-block px-3.5 py-1 rounded-lg bg-[#050807] text-[#39F06A] text-xs font-bold tracking-widest uppercase tabular-nums">
           404 · Page Not Found
         </p>
         <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#111315] leading-tight">

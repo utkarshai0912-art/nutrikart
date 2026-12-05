@@ -7,22 +7,24 @@ export function Button({
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'lime' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'lime' | 'emerald' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
 }) {
   const base =
-    'nk-btn inline-flex items-center justify-center gap-2 font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111315] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'nk-btn inline-flex items-center justify-center gap-2 font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16C75A] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   const variants = {
-    primary: 'bg-[#111315] text-white hover:bg-[#1A1D21]',
-    secondary: 'bg-white text-[#111315] border border-black/15 hover:border-[#111315] hover:bg-[#F6F7F5]',
-    lime: 'bg-[#C6F36B] text-[#111315] hover:bg-[#b8e858]',
-    ghost: 'bg-transparent text-[#111315] hover:bg-[#F6F7F5]',
+    primary: 'bg-[#0C8A3E] text-white hover:bg-[#064E2B]',
+    emerald: 'bg-[#0C8A3E] text-white hover:bg-[#064E2B]',
+    secondary:
+      'bg-white text-[#050807] border border-black/15 hover:border-[#064E2B] hover:bg-[#F5F7F5]',
+    lime: 'bg-[#39F06A] text-[#050807] hover:bg-[#2be05c] font-bold',
+    ghost: 'bg-transparent text-[#050807] hover:bg-[#F5F7F5]',
     danger: 'bg-red-600 text-white hover:bg-red-700',
   };
   const sizes = {
     sm: 'text-xs px-3.5 py-2 rounded-lg min-h-[38px]',
     md: 'text-sm px-4.5 py-2.5 rounded-xl min-h-[44px]',
-    lg: 'text-sm px-6 py-3.5 rounded-xl min-h-[48px]',
+    lg: 'text-sm px-6 py-3.5 rounded-full min-h-[48px]',
   };
 
   return (
@@ -37,16 +39,17 @@ export function Badge({
   className = '',
   children,
 }: {
-  tone?: 'neutral' | 'lime' | 'dark' | 'success' | 'warning' | 'danger';
+  tone?: 'neutral' | 'lime' | 'dark' | 'emerald' | 'success' | 'warning' | 'danger';
   className?: string;
   children: React.ReactNode;
 }) {
   const tones = {
-    neutral: 'bg-[#F6F7F5] text-[#111315] border border-black/10',
-    lime: 'bg-[#C6F36B] text-[#111315]',
-    dark: 'bg-[#111315] text-white',
-    success: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-    warning: 'bg-amber-50 text-amber-800 border border-amber-200',
+    neutral: 'bg-[#F5F7F5] text-[#050807] border border-black/10',
+    lime: 'bg-[#39F06A] text-[#050807]',
+    emerald: 'bg-[#0C8A3E] text-white',
+    dark: 'bg-[#050807] text-white',
+    success: 'bg-emerald-50 text-emerald-900 border border-emerald-200',
+    warning: 'bg-amber-50 text-amber-900 border border-amber-200',
     danger: 'bg-red-50 text-red-700 border border-red-200',
   };
   return (
