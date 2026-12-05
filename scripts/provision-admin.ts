@@ -20,9 +20,9 @@ const role = (process.env.PROVISION_ROLE || 'super_admin') as AppRole;
 
 const allowedRoles: AppRole[] = ['super_admin', 'admin', 'crm_staff', 'order_manager'];
 
-if (!email || !password || password.length < 10) {
+if (!email || !password || password.length < 8) {
   console.error(
-    'Error: Provide PROVISION_ADMIN_EMAIL and PROVISION_ADMIN_PASSWORD (min 10 chars).'
+    'Error: Provide PROVISION_ADMIN_EMAIL and PROVISION_ADMIN_PASSWORD (min 8 chars).'
   );
   process.exit(1);
 }
