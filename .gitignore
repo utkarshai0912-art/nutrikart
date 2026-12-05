@@ -4,3 +4,5 @@ data/*.sqlite*
 .env
 .DS_Store
 *.log
+file_*.png
+prompt2.txt
