@@ -68,6 +68,7 @@ export function createApp() {
     })
   );
 
+  app.use('/api/admin/uploads', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   app.use(attachAuth);

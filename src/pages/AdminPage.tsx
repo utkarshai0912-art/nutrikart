@@ -5,18 +5,24 @@ import {
   Boxes,
   CheckCircle2,
   ClipboardList,
+  Database,
   Download,
   FileText,
+  ImagePlus,
   Layers,
   LayoutDashboard,
   Menu,
   MessageSquare,
   Package,
+  Pencil,
   Percent,
+  RefreshCw,
+  Search,
   Settings,
   Shield,
   ShoppingCart,
   Tag,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
@@ -108,16 +114,47 @@ export function AdminPage() {
   const [products, setProducts] = useState<Array<{
     id: string;
     name: string;
+    brand_id: string;
+    category_id: string;
     brand_name: string;
     category_name: string;
+    short_description: string;
+    description: string;
     sku: string;
+    size_label: string;
     sale_price_paise: number;
     mrp_paise: number;
     stock_quantity: number;
     is_published: number;
+    is_best_seller: number;
+    is_new_arrival: number;
+    image_url: string;
   }>>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; slug: string; goal_tag: string | null }>>([]);
-  const [brands, setBrands] = useState<Array<{ id: string; name: string; slug: string; origin_country: string | null }>>([]);
+  const [brands, setBrands] = useState<Array<{ id: string; name: string; slug: string; origin_country: string | null; logo_url?: string | null }>>([]);
+  const [supabaseStatus, setSupabaseStatus] = useState<{
+    configured: boolean;
+    projectRef: string | null;
+    message: string;
+  } | null>(null);
+  const [syncingSupabase, setSyncingSupabase] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [prodSearch, setProdSearch] = useState('');
+  const [editingProd, setEditingProd] = useState<{
+    id: string;
+    name: string;
+    brandId: string;
+    categoryId: string;
+    shortDescription: string;
+    description: string;
+    imageUrl: string;
+    mrpInr: string;
+    salePriceInr: string;
+    stockQuantity: string;
+    isPublished: boolean;
+    isBestSeller: boolean;
+    isNewArrival: boolean;
+  } | null>(null);
   const [inventory, setInventory] = useState<{
     items: Array<{
       variant_id: string;
@@ -183,11 +220,14 @@ export function AdminPage() {
     categoryId: '',
     shortDescription: '',
     description: '',
+    imageUrl: '/images/real/prod-whey-mb.webp',
     sku: '',
     sizeLabel: '1 kg',
     mrpInr: '1999',
     salePriceInr: '1499',
     stockQuantity: '20',
+    isBestSeller: false,
+    isNewArrival: true,
   });
   const [newLead, setNewLead] = useState({ fullName: '', email: '', phone: '', goalInterest: '', inquirySummary: '' });
   const [newNote, setNewNote] = useState({ leadId: '', content: '' });
@@ -255,9 +295,50 @@ export function AdminPage() {
     }
   };
 
+  const uploadImageFile = async (file: File, onUrl: (url: string) => void) => {
+    setError(null);
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be 5 MB or smaller.');
+      return;
+    }
+    setUploadingImage(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read file'));
+        reader.readAsDataURL(file);
+      });
+      const resp = await apiFetch<{ imageUrl: string; storage: string; byteSize: number }>(
+        '/api/admin/uploads/product-image',
+        {
+          method: 'POST',
+          bodyJson: {
+            filename: file.name,
+            mimeType: file.type || 'image/png',
+            dataBase64: dataUrl,
+          },
+        }
+      );
+      onUrl(resp.imageUrl);
+      notify(
+        `Image uploaded (${Math.round(resp.byteSize / 1024)} KB · ${
+          resp.storage === 'supabase' ? 'Supabase Storage' : 'Local WebP'
+        }).`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Image upload failed');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   useEffect(() => {
     if (hasStaffAccess) {
       void loadSectionData(section);
+      void apiFetch<typeof supabaseStatus>('/api/admin/supabase/status')
+        .then(setSupabaseStatus)
+        .catch(() => {});
     } else {
       apiFetch<{ hasStaffAccount: boolean }>('/api/auth/admin-status')
         .then((d) => setHasStaffAccount(d.hasStaffAccount))
@@ -428,6 +509,54 @@ export function AdminPage() {
 
       {/* Main Content */}
       <main className="flex-1 p-5 sm:p-8 overflow-x-auto space-y-6">
+        {supabaseStatus && (
+          <div className="bg-white border border-black/10 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs">
+              <Database
+                className={`w-4 h-4 shrink-0 ${
+                  supabaseStatus.configured ? 'text-[#0C8A3E]' : 'text-[#525860]'
+                }`}
+              />
+              <div>
+                <span className="font-bold text-[#050807]">
+                  {supabaseStatus.configured ? 'Supabase Connected' : 'Local SQLite Mode'}
+                </span>
+                <span className="text-[#525860] ml-2">{supabaseStatus.message}</span>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              variant={supabaseStatus.configured ? 'emerald' : 'secondary'}
+              disabled={syncingSupabase}
+              onClick={async () => {
+                setSyncingSupabase(true);
+                setError(null);
+                try {
+                  const res = await apiFetch<{
+                    ok: boolean;
+                    configured: boolean;
+                    syncedCounts: Record<string, number>;
+                    errors: string[];
+                  }>('/api/admin/supabase/sync-all', { method: 'POST' });
+                  if (!res.configured || !res.ok) {
+                    setError(res.errors.join(' | ') || 'Supabase sync incomplete.');
+                  } else {
+                    const totalRows = Object.values(res.syncedCounts).reduce((a, b) => a + b, 0);
+                    notify(`Synced ${totalRows} rows across ${Object.keys(res.syncedCounts).length} Supabase tables.`);
+                  }
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Supabase sync failed');
+                } finally {
+                  setSyncingSupabase(false);
+                }
+              }}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingSupabase ? 'animate-spin' : ''}`} />
+              {syncingSupabase ? 'Syncing...' : 'Sync All to Supabase'}
+            </Button>
+          </div>
+        )}
+
         {toast && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
@@ -564,7 +693,221 @@ export function AdminPage() {
 
         {section === 'products' && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold">Products Management</h1>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0C8A3E]">
+                  Catalog &amp; Media
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-display font-black text-[#050807] mt-1">
+                  Products Management
+                </h1>
+              </div>
+              <div className="relative w-full sm:w-72">
+                <Search className="w-4 h-4 text-[#525860] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={prodSearch}
+                  onChange={(e) => setProdSearch(e.target.value)}
+                  placeholder="Filter by product, brand, SKU..."
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#0C8A3E]"
+                />
+              </div>
+            </div>
+
+            {editingProd && (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await apiFetch(`/api/admin/products/${editingProd.id}`, {
+                    method: 'PATCH',
+                    bodyJson: {
+                      name: editingProd.name,
+                      brandId: editingProd.brandId,
+                      categoryId: editingProd.categoryId,
+                      shortDescription: editingProd.shortDescription,
+                      description: editingProd.description || editingProd.shortDescription,
+                      imageUrl: editingProd.imageUrl,
+                      mrpInr: Number(editingProd.mrpInr),
+                      salePriceInr: Number(editingProd.salePriceInr),
+                      stockQuantity: Number(editingProd.stockQuantity),
+                      isPublished: editingProd.isPublished,
+                      isBestSeller: editingProd.isBestSeller,
+                      isNewArrival: editingProd.isNewArrival,
+                    },
+                  });
+                  setEditingProd(null);
+                  notify('Product updated.');
+                  await loadSectionData('products');
+                }}
+                className="bg-white p-5 rounded-2xl border-2 border-[#0C8A3E] shadow-sm space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-base text-[#050807]">
+                    Edit Product: {editingProd.name}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setEditingProd(null)}
+                    className="p-1.5 rounded-lg hover:bg-[#F5F7F5] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                  <div className="md:col-span-3 space-y-2">
+                    <div className="aspect-square rounded-xl bg-white border border-black/10 p-3 flex items-center justify-center overflow-hidden">
+                      <img
+                        src={editingProd.imageUrl}
+                        alt={editingProd.name}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#050807] text-[#39F06A] text-xs font-bold cursor-pointer hover:bg-[#101713]">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uploadingImage ? 'Uploading...' : 'Replace Image'}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            void uploadImageFile(file, (url) =>
+                              setEditingProd((prev) => (prev ? { ...prev, imageUrl: url } : null))
+                            );
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input
+                      required
+                      placeholder="Product Name"
+                      value={editingProd.name}
+                      onChange={(e) => setEditingProd({ ...editingProd, name: e.target.value })}
+                      className="sm:col-span-2 h-10 px-3 text-xs border border-black/15 rounded-xl"
+                    />
+                    <select
+                      value={editingProd.brandId}
+                      onChange={(e) => setEditingProd({ ...editingProd, brandId: e.target.value })}
+                      className="h-10 px-3 text-xs border border-black/15 rounded-xl bg-white"
+                    >
+                      {brands.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={editingProd.categoryId}
+                      onChange={(e) => setEditingProd({ ...editingProd, categoryId: e.target.value })}
+                      className="h-10 px-3 text-xs border border-black/15 rounded-xl bg-white"
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      required
+                      type="number"
+                      placeholder="MRP INR"
+                      value={editingProd.mrpInr}
+                      onChange={(e) => setEditingProd({ ...editingProd, mrpInr: e.target.value })}
+                      className="h-10 px-3 text-xs border border-black/15 rounded-xl tabular-nums"
+                    />
+                    <input
+                      required
+                      type="number"
+                      placeholder="Sale INR"
+                      value={editingProd.salePriceInr}
+                      onChange={(e) =>
+                        setEditingProd({ ...editingProd, salePriceInr: e.target.value })
+                      }
+                      className="h-10 px-3 text-xs border border-black/15 rounded-xl tabular-nums"
+                    />
+                    <input
+                      required
+                      type="number"
+                      placeholder="Stock Qty"
+                      value={editingProd.stockQuantity}
+                      onChange={(e) =>
+                        setEditingProd({ ...editingProd, stockQuantity: e.target.value })
+                      }
+                      className="h-10 px-3 text-xs border border-black/15 rounded-xl tabular-nums"
+                    />
+                    <input
+                      required
+                      placeholder="Short Description"
+                      value={editingProd.shortDescription}
+                      onChange={(e) =>
+                        setEditingProd({ ...editingProd, shortDescription: e.target.value })
+                      }
+                      className="sm:col-span-2 h-10 px-3 text-xs border border-black/15 rounded-xl"
+                    />
+                    <input
+                      placeholder="Image URL"
+                      value={editingProd.imageUrl}
+                      onChange={(e) => setEditingProd({ ...editingProd, imageUrl: e.target.value })}
+                      className="sm:col-span-3 h-10 px-3 text-xs border border-black/15 rounded-xl font-mono"
+                    />
+                    <div className="sm:col-span-3 flex flex-wrap items-center gap-4 text-xs pt-1">
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editingProd.isPublished}
+                          onChange={(e) =>
+                            setEditingProd({ ...editingProd, isPublished: e.target.checked })
+                          }
+                          className="accent-[#0C8A3E]"
+                        />
+                        <span>Published</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editingProd.isBestSeller}
+                          onChange={(e) =>
+                            setEditingProd({ ...editingProd, isBestSeller: e.target.checked })
+                          }
+                          className="accent-[#0C8A3E]"
+                        />
+                        <span>Best Seller</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editingProd.isNewArrival}
+                          onChange={(e) =>
+                            setEditingProd({ ...editingProd, isNewArrival: e.target.checked })
+                          }
+                          className="accent-[#0C8A3E]"
+                        />
+                        <span>New Arrival</span>
+                      </label>
+                      <div className="ml-auto flex gap-2">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setEditingProd(null)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button type="submit" variant="emerald" size="sm">
+                          Save Product Changes
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            )}
+
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -576,6 +919,9 @@ export function AdminPage() {
                     categoryId: newProd.categoryId || categories[0]?.id,
                     shortDescription: newProd.shortDescription,
                     description: newProd.description || newProd.shortDescription,
+                    imageUrl: newProd.imageUrl,
+                    isBestSeller: newProd.isBestSeller,
+                    isNewArrival: newProd.isNewArrival,
                     variant: {
                       sku: newProd.sku,
                       title: newProd.sizeLabel,
@@ -587,84 +933,288 @@ export function AdminPage() {
                   },
                 });
                 setNewProd({
-                  name: '', brandId: '', categoryId: '', shortDescription: '', description: '',
-                  sku: '', sizeLabel: '1 kg', mrpInr: '1999', salePriceInr: '1499', stockQuantity: '20',
+                  name: '',
+                  brandId: '',
+                  categoryId: '',
+                  shortDescription: '',
+                  description: '',
+                  imageUrl: '/images/real/prod-whey-mb.webp',
+                  sku: '',
+                  sizeLabel: '1 kg',
+                  mrpInr: '1999',
+                  salePriceInr: '1499',
+                  stockQuantity: '20',
+                  isBestSeller: false,
+                  isNewArrival: true,
                 });
-                notify('Product created.');
+                notify('Product created and saved.');
                 await loadSectionData('products');
               }}
-              className="bg-white p-5 rounded-xl border border-black/10 grid grid-cols-1 sm:grid-cols-4 gap-3"
+              className="bg-white p-5 rounded-2xl border border-black/10 grid grid-cols-1 md:grid-cols-12 gap-5 items-start"
             >
-              <input required placeholder="Product Name" value={newProd.name} onChange={(e) => setNewProd({ ...newProd, name: e.target.value })} className="sm:col-span-2 px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <select value={newProd.brandId || brands[0]?.id || ''} onChange={(e) => setNewProd({ ...newProd, brandId: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg">
-                {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-              <select value={newProd.categoryId || categories[0]?.id || ''} onChange={(e) => setNewProd({ ...newProd, categoryId: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg">
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <input required placeholder="Short Description" value={newProd.shortDescription} onChange={(e) => setNewProd({ ...newProd, shortDescription: e.target.value })} className="sm:col-span-2 px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <input required placeholder="SKU (e.g. NK-NEW-01)" value={newProd.sku} onChange={(e) => setNewProd({ ...newProd, sku: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <input required placeholder="Size (e.g. 1 kg)" value={newProd.sizeLabel} onChange={(e) => setNewProd({ ...newProd, sizeLabel: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <input required type="number" placeholder="MRP INR" value={newProd.mrpInr} onChange={(e) => setNewProd({ ...newProd, mrpInr: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <input required type="number" placeholder="Sale Price INR" value={newProd.salePriceInr} onChange={(e) => setNewProd({ ...newProd, salePriceInr: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <input required type="number" placeholder="Stock Qty" value={newProd.stockQuantity} onChange={(e) => setNewProd({ ...newProd, stockQuantity: e.target.value })} className="px-3 py-2 text-xs border border-black/15 rounded-lg" />
-              <Button type="submit" size="sm">Create Product</Button>
+              <div className="md:col-span-3 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#525860]">
+                  Product Image
+                </p>
+                <div className="aspect-square rounded-xl bg-[#F5F7F5] border border-dashed border-black/20 p-3 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={newProd.imageUrl}
+                    alt="New product preview"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#050807] text-[#39F06A] text-xs font-bold cursor-pointer hover:bg-[#101713] transition-colors">
+                  <ImagePlus className="w-4 h-4" />
+                  <span>{uploadingImage ? 'Uploading...' : 'Upload Photo (PNG/JPG/WebP)'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        void uploadImageFile(file, (url) =>
+                          setNewProd((prev) => ({ ...prev, imageUrl: url }))
+                        );
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div className="md:col-span-9 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div className="sm:col-span-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0C8A3E]">
+                    Add New Product
+                  </p>
+                </div>
+                <input
+                  required
+                  placeholder="Product Name"
+                  value={newProd.name}
+                  onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
+                  className="sm:col-span-2 h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+                <select
+                  value={newProd.brandId || brands[0]?.id || ''}
+                  onChange={(e) => setNewProd({ ...newProd, brandId: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl bg-white"
+                >
+                  {brands.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={newProd.categoryId || categories[0]?.id || ''}
+                  onChange={(e) => setNewProd({ ...newProd, categoryId: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl bg-white"
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  required
+                  placeholder="Short Description"
+                  value={newProd.shortDescription}
+                  onChange={(e) => setNewProd({ ...newProd, shortDescription: e.target.value })}
+                  className="sm:col-span-2 h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+                <input
+                  required
+                  placeholder="SKU (e.g. NK-NEW-01)"
+                  value={newProd.sku}
+                  onChange={(e) => setNewProd({ ...newProd, sku: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+                <input
+                  required
+                  placeholder="Size (e.g. 1 kg)"
+                  value={newProd.sizeLabel}
+                  onChange={(e) => setNewProd({ ...newProd, sizeLabel: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+                <input
+                  required
+                  type="number"
+                  placeholder="MRP INR"
+                  value={newProd.mrpInr}
+                  onChange={(e) => setNewProd({ ...newProd, mrpInr: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl tabular-nums"
+                />
+                <input
+                  required
+                  type="number"
+                  placeholder="Sale Price INR"
+                  value={newProd.salePriceInr}
+                  onChange={(e) => setNewProd({ ...newProd, salePriceInr: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl tabular-nums"
+                />
+                <input
+                  required
+                  type="number"
+                  placeholder="Stock Qty"
+                  value={newProd.stockQuantity}
+                  onChange={(e) => setNewProd({ ...newProd, stockQuantity: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl tabular-nums"
+                />
+                <input
+                  placeholder="Image URL (or upload above)"
+                  value={newProd.imageUrl}
+                  onChange={(e) => setNewProd({ ...newProd, imageUrl: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl font-mono"
+                />
+                <div className="sm:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center gap-4 text-xs">
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newProd.isBestSeller}
+                        onChange={(e) => setNewProd({ ...newProd, isBestSeller: e.target.checked })}
+                        className="accent-[#0C8A3E]"
+                      />
+                      <span>Best Seller</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newProd.isNewArrival}
+                        onChange={(e) => setNewProd({ ...newProd, isNewArrival: e.target.checked })}
+                        className="accent-[#0C8A3E]"
+                      />
+                      <span>New Arrival</span>
+                    </label>
+                  </div>
+                  <Button type="submit" variant="emerald" size="md">
+                    Create Product
+                  </Button>
+                </div>
+              </div>
             </form>
 
-            <div className="bg-white rounded-xl border border-black/10 overflow-x-auto">
+            <div className="bg-white rounded-2xl border border-black/10 overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#F6F7F5] border-b border-black/10">
+                <thead className="bg-[#F5F7F5] border-b border-black/10 text-[#050807]">
                   <tr>
-                    <th className="p-3">Product</th>
-                    <th className="p-3">Brand</th>
-                    <th className="p-3">SKU</th>
-                    <th className="p-3">Price</th>
-                    <th className="p-3">Stock</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Actions</th>
+                    <th className="p-3.5">Product</th>
+                    <th className="p-3.5">Brand</th>
+                    <th className="p-3.5">SKU</th>
+                    <th className="p-3.5">MRP / Sale</th>
+                    <th className="p-3.5">Stock</th>
+                    <th className="p-3.5">Status</th>
+                    <th className="p-3.5">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((p) => (
-                    <tr key={p.id} className="border-b border-black/5">
-                      <td className="p-3 font-semibold">{p.name}</td>
-                      <td className="p-3">{p.brand_name}</td>
-                      <td className="p-3"><code>{p.sku}</code></td>
-                      <td className="p-3">{formatInr(p.sale_price_paise)}</td>
-                      <td className="p-3">{p.stock_quantity}</td>
-                      <td className="p-3">
-                        <Badge tone={p.is_published ? 'success' : 'neutral'}>
-                          {p.is_published ? 'Published' : 'Draft'}
-                        </Badge>
-                      </td>
-                      <td className="p-3 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await apiFetch(`/api/admin/products/${p.id}`, {
-                              method: 'PATCH',
-                              bodyJson: { isPublished: p.is_published !== 1 },
-                            });
-                            await loadSectionData('products');
-                          }}
-                          className="underline font-semibold cursor-pointer"
-                        >
-                          {p.is_published ? 'Unpublish' : 'Publish'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await apiFetch(`/api/admin/products/${p.id}`, { method: 'DELETE' });
-                            notify('Product deleted.');
-                            await loadSectionData('products');
-                          }}
-                          className="text-red-600 underline cursor-pointer"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {products
+                    .filter((p) => {
+                      const q = prodSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        p.name.toLowerCase().includes(q) ||
+                        p.brand_name.toLowerCase().includes(q) ||
+                        (p.sku || '').toLowerCase().includes(q)
+                      );
+                    })
+                    .map((p) => (
+                      <tr key={p.id} className="border-b border-black/5 hover:bg-[#F5F7F5]/60">
+                        <td className="p-3.5">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={p.image_url || '/images/real/prod-whey-mb.webp'}
+                              alt={p.name}
+                              width={44}
+                              height={44}
+                              className="w-11 h-11 rounded-lg bg-white border border-black/10 object-contain p-1 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-[#050807] line-clamp-1">{p.name}</p>
+                              <p className="text-[11px] text-[#525860]">{p.category_name}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-3.5 font-medium">{p.brand_name}</td>
+                        <td className="p-3.5 tabular-nums">
+                          <code>{p.sku}</code>
+                        </td>
+                        <td className="p-3.5 tabular-nums">
+                          <span className="font-bold text-[#050807]">
+                            {formatInr(p.sale_price_paise)}
+                          </span>
+                          {p.mrp_paise > p.sale_price_paise && (
+                            <span className="text-[11px] text-[#525860] line-through ml-1.5">
+                              {formatInr(p.mrp_paise)}
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-3.5 tabular-nums">
+                          <Badge tone={p.stock_quantity <= 10 ? 'warning' : 'neutral'}>
+                            {p.stock_quantity}
+                          </Badge>
+                        </td>
+                        <td className="p-3.5">
+                          <Badge tone={p.is_published ? 'success' : 'neutral'}>
+                            {p.is_published ? 'Published' : 'Draft'}
+                          </Badge>
+                        </td>
+                        <td className="p-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingProd({
+                                  id: p.id,
+                                  name: p.name,
+                                  brandId: p.brand_id,
+                                  categoryId: p.category_id,
+                                  shortDescription: p.short_description,
+                                  description: p.description,
+                                  imageUrl: p.image_url,
+                                  mrpInr: String(Math.round((p.mrp_paise || 0) / 100)),
+                                  salePriceInr: String(Math.round((p.sale_price_paise || 0) / 100)),
+                                  stockQuantity: String(p.stock_quantity ?? 0),
+                                  isPublished: p.is_published === 1,
+                                  isBestSeller: p.is_best_seller === 1,
+                                  isNewArrival: p.is_new_arrival === 1,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 font-semibold text-[#064E2B] hover:underline cursor-pointer"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await apiFetch(`/api/admin/products/${p.id}`, {
+                                  method: 'PATCH',
+                                  bodyJson: { isPublished: p.is_published !== 1 },
+                                });
+                                await loadSectionData('products');
+                              }}
+                              className="underline font-semibold cursor-pointer"
+                            >
+                              {p.is_published ? 'Unpublish' : 'Publish'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await apiFetch(`/api/admin/products/${p.id}`, { method: 'DELETE' });
+                                notify('Product deleted.');
+                                await loadSectionData('products');
+                              }}
+                              className="text-red-700 underline cursor-pointer"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
             </div>
@@ -678,7 +1228,7 @@ export function AdminPage() {
               {categories.map((c) => (
                 <div key={c.id} className="bg-white p-4 rounded-xl border border-black/10">
                   <p className="font-bold text-sm">{c.name}</p>
-                  <p className="text-xs text-[#8B9098]">Slug: {c.slug} · Goal: {c.goal_tag || '—'}</p>
+                  <p className="text-xs text-[#525860]">Slug: {c.slug} · Goal: {c.goal_tag || '—'}</p>
                 </div>
               ))}
             </div>
@@ -687,12 +1237,49 @@ export function AdminPage() {
 
         {section === 'brands' && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Brands</h1>
+            <h1 className="text-2xl font-display font-bold">Brands &amp; Official Logos</h1>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {brands.map((b) => (
-                <div key={b.id} className="bg-white p-4 rounded-xl border border-black/10">
-                  <p className="font-bold text-sm">{b.name}</p>
-                  <p className="text-xs text-[#8B9098]">Origin: {b.origin_country || '—'}</p>
+                <div key={b.id} className="bg-white p-4 rounded-2xl border border-black/10 flex flex-col justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="h-12 px-2.5 rounded-lg bg-[#F5F7F5] border border-black/8 flex items-center justify-center">
+                      {b.logo_url ? (
+                        <img
+                          src={b.logo_url}
+                          alt={`${b.name} logo`}
+                          className="max-h-9 max-w-[110px] object-contain"
+                        />
+                      ) : (
+                        <span className="text-xs font-bold">{b.name}</span>
+                      )}
+                    </div>
+                    <span className="text-xs text-[#525860] font-semibold">
+                      {b.origin_country || '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-black/6">
+                    <p className="font-bold text-sm text-[#050807]">{b.name}</p>
+                    <label className="text-[11px] font-bold text-[#064E2B] underline cursor-pointer">
+                      Upload Logo
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            void uploadImageFile(file, async (url) => {
+                              await apiFetch(`/api/admin/brands/${b.id}`, {
+                                method: 'PATCH',
+                                bodyJson: { logoUrl: url },
+                              });
+                              await loadSectionData('brands');
+                            });
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
               ))}
             </div>

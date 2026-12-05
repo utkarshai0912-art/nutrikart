@@ -400,14 +400,33 @@ export function HomePage({
                 <Link
                   key={brand.id}
                   to={`/shop?brand=${brand.slug}`}
-                  className="nk-card bg-white rounded-xl border border-black/10 p-4 shadow-xs hover:border-[#0C8A3E] flex flex-col justify-between gap-2 text-center"
+                  className="nk-card group bg-white rounded-2xl border border-black/10 p-3.5 shadow-xs hover:border-[#0C8A3E] flex flex-col justify-between items-center gap-2.5 text-center"
                 >
-                  <p className="font-display font-extrabold text-sm text-[#050807] leading-tight">
-                    {brand.name}
-                  </p>
-                  <p className="text-[11px] font-semibold text-[#525860] tabular-nums">
-                    {brand.origin_country} · {brand.product_count ?? 0} SKUs
-                  </p>
+                  <div className="w-full h-14 flex items-center justify-center overflow-hidden">
+                    {brand.logo_url ? (
+                      <img
+                        src={brand.logo_url}
+                        alt={`${brand.name} official logo`}
+                        loading="lazy"
+                        decoding="async"
+                        width={160}
+                        height={56}
+                        className="max-h-12 max-w-[130px] w-auto h-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                      />
+                    ) : (
+                      <span className="font-display font-extrabold text-sm text-[#050807]">
+                        {brand.name}
+                      </span>
+                    )}
+                  </div>
+                  <div className="w-full pt-2 border-t border-black/6">
+                    <p className="font-display font-bold text-xs text-[#050807] truncate group-hover:text-[#064E2B]">
+                      {brand.name}
+                    </p>
+                    <p className="text-[11px] font-medium text-[#525860] tabular-nums">
+                      {brand.origin_country} · {brand.product_count ?? 0} SKUs
+                    </p>
+                  </div>
                 </Link>
               ))}
           </div>

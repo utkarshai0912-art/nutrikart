@@ -92,13 +92,20 @@ async function run() {
     ]) {
       await page.setViewportSize(vp);
       for (const route of ['/', '/categories', '/brands']) {
-        await page.goto(`${BASE_URL}${route}`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`${BASE_URL}${route}`, { waitUntil: 'networkidle' });
         await page.waitForSelector('h1');
-        const ov = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-        if (ov) throw new Error(`Horizontal overflow on ${route} at ${vpName}`);
+        const check = await page.evaluate(() => {
+          const ov = document.documentElement.scrollWidth > window.innerWidth;
+          const broken = Array.from(document.querySelectorAll('img'))
+            .filter((i) => !i.complete || i.naturalWidth === 0)
+            .map((i) => i.getAttribute('src'));
+          return { ov, broken };
+        });
+        if (check.ov) throw new Error(`Horizontal overflow on ${route} at ${vpName}`);
+        if (check.broken.length > 0) throw new Error(`Broken images on ${route} at ${vpName}: ${check.broken.join(', ')}`);
       }
     }
-    console.log('RESPONSIVE_HOME_CATEGORIES_BRANDS_OK: tablet + mobile zero overflow');
+    console.log('RESPONSIVE_HOME_CATEGORIES_BRANDS_OK: tablet + mobile zero overflow & all brand logos loaded');
 
     // Test 2: Mobile (390x844) Shop filter + Product Detail + Add to Cart
     await page.setViewportSize({ width: 390, height: 844 });

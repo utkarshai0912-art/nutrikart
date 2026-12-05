@@ -6,6 +6,15 @@ import { hashPassword, requireRoles, type AppRole } from '../middleware/auth.js'
 import { paramStr, sanitizePlainText, validateBody } from '../middleware/validate.js';
 import { writeAuditLog } from '../services/audit.js';
 import { normalizeSlug, runCatalogImport, type CatalogImportPayload } from '../services/importer.js';
+import {
+  deleteInSupabase,
+  detectImageMimeFromMagicBytes,
+  getSupabaseStatus,
+  mirrorSync,
+  saveAndMirrorUploadedImage,
+  syncAllAdminTablesToSupabase,
+  syncRowByKey,
+} from '../services/supabaseSync.js';
 
 export const adminRouter = Router();
 
@@ -13,6 +22,47 @@ const ALL_STAFF: AppRole[] = ['super_admin', 'admin', 'crm_staff', 'order_manage
 const STORE_MANAGERS: AppRole[] = ['super_admin', 'admin'];
 const ORDER_MANAGERS: AppRole[] = ['super_admin', 'admin', 'order_manager'];
 const CRM_MANAGERS: AppRole[] = ['super_admin', 'admin', 'crm_staff'];
+
+// 0. Supabase Status, Full Sync & Media Upload
+adminRouter.get('/supabase/status', requireRoles(...ALL_STAFF), (_req, res) => {
+  res.json(getSupabaseStatus());
+});
+
+adminRouter.post('/supabase/sync-all', requireRoles(...STORE_MANAGERS), async (_req, res) => {
+  const report = await syncAllAdminTablesToSupabase();
+  res.json(report);
+});
+
+adminRouter.post(
+  '/uploads/product-image',
+  requireRoles(...STORE_MANAGERS),
+  validateBody(
+    z.object({
+      filename: z.string().min(1).max(160),
+      mimeType: z.string().min(1).max(60),
+      dataBase64: z.string().min(16).max(7_500_000),
+    })
+  ),
+  async (req, res) => {
+    const rawB64 = req.body.dataBase64.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '');
+    const buf = Buffer.from(rawB64, 'base64');
+    if (buf.length === 0 || buf.length > 5 * 1024 * 1024) {
+      res.status(400).json({ error: 'Image must be non-empty and under 5 MB.' });
+      return;
+    }
+    const detected = detectImageMimeFromMagicBytes(buf);
+    if (!detected) {
+      res.status(400).json({ error: 'Only valid PNG, JPEG, or WebP image files are accepted.' });
+      return;
+    }
+    const saved = await saveAndMirrorUploadedImage({
+      baseName: req.body.filename,
+      buffer: buf,
+      detectedMime: detected,
+    });
+    res.status(201).json(saved);
+  }
+);
 
 // 1. Overview & Analytics (all metrics calculated from real DB records)
 adminRouter.get('/overview', requireRoles(...ALL_STAFF), (_req, res) => {
@@ -138,9 +188,9 @@ adminRouter.get('/products', requireRoles(...STORE_MANAGERS), (_req, res) => {
   const products = db
     .prepare(
       `SELECT p.*, b.name AS brand_name, c.name AS category_name,
-              pv.id AS default_variant_id, pv.sku, pv.mrp_paise, pv.sale_price_paise,
+              pv.id AS default_variant_id, pv.sku, pv.size_label, pv.mrp_paise, pv.sale_price_paise,
               COALESCE(i.stock_quantity, 0) AS stock_quantity,
-              COALESCE(pi.image_url, '/images/prod-whey-mb.svg') AS image_url
+              COALESCE(pi.image_url, '/images/real/prod-whey-mb.webp') AS image_url
        FROM products p
        JOIN brands b ON b.id = p.brand_id
        JOIN categories c ON c.id = p.category_id
@@ -162,7 +212,7 @@ const createProductSchema = z.object({
   description: z.string().min(5).max(4000),
   ingredients: z.string().max(2000).nullable().optional(),
   goalTags: z.array(z.string()).default([]),
-  imageUrl: z.string().min(1).default('/images/prod-whey-mb.svg'),
+  imageUrl: z.string().min(1).default('/images/real/prod-whey-mb.webp'),
   isPublished: z.boolean().default(true),
   isBestSeller: z.boolean().default(false),
   isNewArrival: z.boolean().default(true),
@@ -257,6 +307,13 @@ adminRouter.post(
       ipAddress: req.ip || null,
     });
 
+    mirrorSync(async () => {
+      await syncRowByKey('products', 'id', productId);
+      await syncRowByKey('product_variants', 'id', variantId);
+      await syncRowByKey('product_images', 'product_id', productId);
+      await syncRowByKey('inventory', 'variant_id', variantId);
+    });
+
     res.status(201).json({ id: productId, slug, variantId });
   }
 );
@@ -267,29 +324,48 @@ adminRouter.patch(
   validateBody(
     z.object({
       name: z.string().min(2).max(160).optional(),
+      brandId: z.string().min(1).optional(),
+      categoryId: z.string().min(1).optional(),
       shortDescription: z.string().min(5).max(300).optional(),
       description: z.string().min(5).max(4000).optional(),
+      imageUrl: z.string().min(1).max(500).optional(),
       isPublished: z.boolean().optional(),
       isBestSeller: z.boolean().optional(),
       isNewArrival: z.boolean().optional(),
       salePriceInr: z.number().positive().optional(),
       mrpInr: z.number().positive().optional(),
+      stockQuantity: z.number().int().min(0).optional(),
     })
   ),
   (req, res) => {
     const db = getDb();
     const productId = paramStr(req.params.id);
-    const existing = db.prepare('SELECT id FROM products WHERE id = ?').get(productId);
+    const existing = db.prepare('SELECT id, name FROM products WHERE id = ?').get(productId) as
+      | { id: string; name: string }
+      | undefined;
     if (!existing) {
       res.status(404).json({ error: 'Product not found' });
       return;
     }
 
+    let updatedVariantId: string | null = null;
     db.exec('BEGIN');
     try {
       if (req.body.name !== undefined) {
         db.prepare(`UPDATE products SET name = ?, updated_at = datetime('now') WHERE id = ?`).run(
           sanitizePlainText(req.body.name),
+          productId
+        );
+      }
+      if (req.body.brandId !== undefined) {
+        db.prepare(`UPDATE products SET brand_id = ?, updated_at = datetime('now') WHERE id = ?`).run(
+          req.body.brandId,
+          productId
+        );
+      }
+      if (req.body.categoryId !== undefined) {
+        db.prepare(`UPDATE products SET category_id = ?, updated_at = datetime('now') WHERE id = ?`).run(
+          req.body.categoryId,
           productId
         );
       }
@@ -318,14 +394,31 @@ adminRouter.patch(
           `UPDATE products SET is_new_arrival = ?, updated_at = datetime('now') WHERE id = ?`
         ).run(req.body.isNewArrival ? 1 : 0, productId);
       }
+      if (req.body.imageUrl !== undefined) {
+        const primaryImg = db
+          .prepare('SELECT id FROM product_images WHERE product_id = ? AND is_primary = 1')
+          .get(productId) as { id: string } | undefined;
+        if (primaryImg) {
+          db.prepare('UPDATE product_images SET image_url = ? WHERE id = ?').run(
+            req.body.imageUrl,
+            primaryImg.id
+          );
+        } else {
+          db.prepare(
+            `INSERT INTO product_images (id, product_id, image_url, alt_text, sort_order, is_primary)
+             VALUES (?, ?, ?, ?, 0, 1)`
+          ).run(crypto.randomUUID(), productId, req.body.imageUrl, sanitizePlainText(req.body.name || existing.name));
+        }
+      }
 
-      if (req.body.salePriceInr !== undefined || req.body.mrpInr !== undefined) {
-        const defVar = db
-          .prepare('SELECT id, mrp_paise, sale_price_paise FROM product_variants WHERE product_id = ? AND is_default = 1')
-          .get(productId) as
-          | { id: string; mrp_paise: number; sale_price_paise: number }
-          | undefined;
-        if (defVar) {
+      const defVar = db
+        .prepare('SELECT id, mrp_paise, sale_price_paise FROM product_variants WHERE product_id = ? AND is_default = 1')
+        .get(productId) as
+        | { id: string; mrp_paise: number; sale_price_paise: number }
+        | undefined;
+      if (defVar) {
+        updatedVariantId = defVar.id;
+        if (req.body.salePriceInr !== undefined || req.body.mrpInr !== undefined) {
           const nextMrp =
             req.body.mrpInr !== undefined ? Math.round(req.body.mrpInr * 100) : defVar.mrp_paise;
           const nextSale =
@@ -335,6 +428,11 @@ adminRouter.patch(
           db.prepare(
             `UPDATE product_variants SET mrp_paise = ?, sale_price_paise = ?, updated_at = datetime('now') WHERE id = ?`
           ).run(nextMrp, nextSale, defVar.id);
+        }
+        if (req.body.stockQuantity !== undefined) {
+          db.prepare(
+            `UPDATE inventory SET stock_quantity = ?, updated_at = datetime('now') WHERE variant_id = ?`
+          ).run(req.body.stockQuantity, defVar.id);
         }
       }
       db.exec('COMMIT');
@@ -351,6 +449,15 @@ adminRouter.patch(
       entityId: productId,
       details: req.body,
       ipAddress: req.ip || null,
+    });
+
+    mirrorSync(async () => {
+      await syncRowByKey('products', 'id', productId);
+      await syncRowByKey('product_images', 'product_id', productId);
+      if (updatedVariantId) {
+        await syncRowByKey('product_variants', 'id', updatedVariantId);
+        await syncRowByKey('inventory', 'variant_id', updatedVariantId);
+      }
     });
 
     res.json({ ok: true });
@@ -373,6 +480,7 @@ adminRouter.delete('/products/:id', requireRoles(...STORE_MANAGERS), (req, res) 
     entityId: productId,
     ipAddress: req.ip || null,
   });
+  mirrorSync(() => deleteInSupabase('products', 'id', productId));
   res.json({ ok: true });
 });
 
@@ -398,7 +506,7 @@ adminRouter.post(
     const slug = normalizeSlug(req.body.name);
     db.prepare(
       `INSERT INTO categories (id, slug, name, description, goal_tag, image_url)
-       VALUES (?, ?, ?, ?, ?, '/images/cat-whey.svg')`
+       VALUES (?, ?, ?, ?, ?, '/images/real/cat-whey.webp')`
     ).run(
       id,
       slug,
@@ -406,6 +514,7 @@ adminRouter.post(
       req.body.description ? sanitizePlainText(req.body.description) : null,
       req.body.goalTag ? sanitizePlainText(req.body.goalTag) : null
     );
+    mirrorSync(() => syncRowByKey('categories', 'id', id));
     res.status(201).json({ id, slug });
   }
 );
@@ -423,6 +532,7 @@ adminRouter.post(
       name: z.string().min(2).max(80),
       originCountry: z.string().max(60).optional(),
       description: z.string().max(300).optional(),
+      logoUrl: z.string().max(500).optional(),
       isFeatured: z.boolean().default(false),
     })
   ),
@@ -431,17 +541,61 @@ adminRouter.post(
     const id = crypto.randomUUID();
     const slug = normalizeSlug(req.body.name);
     db.prepare(
-      `INSERT INTO brands (id, slug, name, origin_country, description, is_featured)
-       VALUES (?, ?, ?, ?, ?, ?)`
+      `INSERT INTO brands (id, slug, name, origin_country, description, logo_url, is_featured)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     ).run(
       id,
       slug,
       sanitizePlainText(req.body.name),
       req.body.originCountry ? sanitizePlainText(req.body.originCountry) : null,
       req.body.description ? sanitizePlainText(req.body.description) : null,
+      req.body.logoUrl || null,
       req.body.isFeatured ? 1 : 0
     );
+    mirrorSync(() => syncRowByKey('brands', 'id', id));
     res.status(201).json({ id, slug });
+  }
+);
+
+adminRouter.patch(
+  '/brands/:id',
+  requireRoles(...STORE_MANAGERS),
+  validateBody(
+    z.object({
+      name: z.string().min(2).max(80).optional(),
+      originCountry: z.string().max(60).optional(),
+      description: z.string().max(300).optional(),
+      logoUrl: z.string().max(500).optional(),
+      isFeatured: z.boolean().optional(),
+    })
+  ),
+  (req, res) => {
+    const db = getDb();
+    const id = paramStr(req.params.id);
+    const existing = db.prepare('SELECT id FROM brands WHERE id = ?').get(id);
+    if (!existing) {
+      res.status(404).json({ error: 'Brand not found' });
+      return;
+    }
+    db.prepare(
+      `UPDATE brands
+       SET name = COALESCE(?, name),
+           origin_country = COALESCE(?, origin_country),
+           description = COALESCE(?, description),
+           logo_url = COALESCE(?, logo_url),
+           is_featured = COALESCE(?, is_featured),
+           updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(
+      req.body.name ? sanitizePlainText(req.body.name) : null,
+      req.body.originCountry ? sanitizePlainText(req.body.originCountry) : null,
+      req.body.description ? sanitizePlainText(req.body.description) : null,
+      req.body.logoUrl ?? null,
+      req.body.isFeatured !== undefined ? (req.body.isFeatured ? 1 : 0) : null,
+      id
+    );
+    mirrorSync(() => syncRowByKey('brands', 'id', id));
+    res.json({ ok: true });
   }
 );
 
@@ -523,6 +677,8 @@ adminRouter.post(
       entityId: variantId,
       details: { delta: req.body.delta, nextStock },
     });
+
+    mirrorSync(() => syncRowByKey('inventory', 'variant_id', variantId));
 
     res.json({ ok: true, stockQuantity: nextStock });
   }
@@ -641,6 +797,11 @@ adminRouter.patch(
       details: req.body,
     });
 
+    mirrorSync(async () => {
+      await syncRowByKey('orders', 'id', orderId);
+      await syncRowByKey('shipments', 'order_id', orderId);
+    });
+
     res.json({ ok: true });
   }
 );
@@ -678,6 +839,7 @@ adminRouter.patch(
         customerId
       );
     }
+    mirrorSync(() => syncRowByKey('customers', 'id', customerId));
     res.json({ ok: true });
   }
 );
@@ -753,6 +915,7 @@ adminRouter.post(
       db.exec('ROLLBACK');
       throw err;
     }
+    mirrorSync(() => syncRowByKey('crm_leads', 'id', id));
     res.status(201).json({ id });
   }
 );
@@ -816,6 +979,7 @@ adminRouter.patch(
       db.exec('ROLLBACK');
       throw err;
     }
+    mirrorSync(() => syncRowByKey('crm_leads', 'id', leadId));
     res.json({ ok: true });
   }
 );
@@ -835,6 +999,7 @@ adminRouter.delete('/crm/leads/:id', requireRoles(...STORE_MANAGERS), (req, res)
     entityType: 'crm_leads',
     entityId: leadId,
   });
+  mirrorSync(() => deleteInSupabase('crm_leads', 'id', leadId));
   res.json({ ok: true });
 });
 
@@ -870,6 +1035,7 @@ adminRouter.post(
       req.user!.id,
       sanitizePlainText(req.body.content).slice(0, 140)
     );
+    mirrorSync(() => syncRowByKey('crm_notes', 'id', id));
     res.status(201).json({ id });
   }
 );
@@ -899,6 +1065,7 @@ adminRouter.post(
       sanitizePlainText(req.body.title),
       req.body.dueAt ?? null
     );
+    mirrorSync(() => syncRowByKey('crm_tasks', 'id', id));
     res.status(201).json({ id });
   }
 );
@@ -909,10 +1076,9 @@ adminRouter.patch(
   validateBody(z.object({ status: z.enum(['open', 'completed', 'cancelled']) })),
   (req, res) => {
     const db = getDb();
-    db.prepare('UPDATE crm_tasks SET status = ? WHERE id = ?').run(
-      req.body.status,
-      paramStr(req.params.id)
-    );
+    const taskId = paramStr(req.params.id);
+    db.prepare('UPDATE crm_tasks SET status = ? WHERE id = ?').run(req.body.status, taskId);
+    mirrorSync(() => syncRowByKey('crm_tasks', 'id', taskId));
     res.json({ ok: true });
   }
 );
@@ -997,6 +1163,7 @@ adminRouter.patch(
       entityId: 'ai_config',
       details: req.body,
     });
+    mirrorSync(() => syncRowByKey('store_settings', 'key', 'ai_config'));
     res.json({ ok: true });
   }
 );
@@ -1019,6 +1186,7 @@ adminRouter.post(
        VALUES (?, ?, ?, ?, 1)
        ON CONFLICT(topic) DO UPDATE SET category = excluded.category, content = excluded.content, updated_at = datetime('now')`
     ).run(id, sanitizePlainText(req.body.topic), req.body.category, sanitizePlainText(req.body.content));
+    mirrorSync(() => syncRowByKey('ai_knowledge_base', 'topic', sanitizePlainText(req.body.topic)));
     res.status(201).json({ id });
   }
 );
@@ -1057,6 +1225,7 @@ adminRouter.post(
       Math.round(req.body.minOrderInr * 100),
       req.body.maxDiscountInr ? Math.round(req.body.maxDiscountInr * 100) : null
     );
+    mirrorSync(() => syncRowByKey('coupons', 'id', id));
     res.status(201).json({ id });
   }
 );
@@ -1077,10 +1246,12 @@ adminRouter.patch(
   validateBody(z.object({ isApproved: z.boolean() })),
   (req, res) => {
     const db = getDb();
+    const reviewId = paramStr(req.params.id);
     db.prepare('UPDATE reviews SET is_approved = ? WHERE id = ?').run(
       req.body.isApproved ? 1 : 0,
-      paramStr(req.params.id)
+      reviewId
     );
+    mirrorSync(() => syncRowByKey('reviews', 'id', reviewId));
     res.json({ ok: true });
   }
 );
@@ -1125,6 +1296,7 @@ adminRouter.put(
       entityType: 'store_settings',
       entityId: key,
     });
+    mirrorSync(() => syncRowByKey('store_settings', 'key', key));
     res.json({ ok: true });
   }
 );
@@ -1202,6 +1374,11 @@ adminRouter.post(
       entityType: 'profiles',
       entityId: userId,
       details: { email, role: req.body.role },
+    });
+
+    mirrorSync(async () => {
+      await syncRowByKey('profiles', 'id', userId);
+      await syncRowByKey('user_roles', 'user_id', userId);
     });
 
     res.status(201).json({ id: userId, email, role: req.body.role });

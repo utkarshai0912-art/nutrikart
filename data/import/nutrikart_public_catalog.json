@@ -113,7 +113,7 @@
       "name": "MuscleBlaze",
       "origin_country": "India",
       "description": "Indian sports nutrition brand known for Biozyme whey, CreAMP creatine, and MB-Vite wellness.",
-      "logo_url": "/images/brand-muscleblaze.svg",
+      "logo_url": "/images/brands/brand-muscleblaze.svg",
       "is_featured": true
     },
     {
@@ -121,7 +121,7 @@
       "name": "Optimum Nutrition",
       "origin_country": "USA",
       "description": "Global sports nutrition manufacturer of Gold Standard 100% Whey.",
-      "logo_url": "/images/brand-on.svg",
+      "logo_url": "/images/brands/brand-on.webp",
       "is_featured": true
     },
     {
@@ -129,7 +129,7 @@
       "name": "MuscleTech",
       "origin_country": "USA",
       "description": "International performance supplement brand offering Nitro-Tech, Platinum Creatine, and gainers.",
-      "logo_url": "/images/brand-muscletech.svg",
+      "logo_url": "/images/brands/brand-muscletech.webp",
       "is_featured": true
     },
     {
@@ -137,7 +137,7 @@
       "name": "Dymatize",
       "origin_country": "USA",
       "description": "Performance protein specialist behind ISO100 Hydrolyzed and Elite 100% Whey.",
-      "logo_url": "/images/brand-dymatize.svg",
+      "logo_url": "/images/brands/brand-dymatize.svg",
       "is_featured": true
     },
     {
@@ -145,7 +145,7 @@
       "name": "Pintola",
       "origin_country": "India",
       "description": "Indian functional nutrition brand producing high-protein oats, muesli, and nut butters.",
-      "logo_url": "/images/brand-pintola.svg",
+      "logo_url": "/images/brands/brand-pintola.webp",
       "is_featured": true
     },
     {
@@ -153,7 +153,7 @@
       "name": "Wellcore",
       "origin_country": "India",
       "description": "Clean sports nutrition label focused on pure micronized creatine and essentials.",
-      "logo_url": "/images/brand-wellcore.svg",
+      "logo_url": "/images/brands/brand-wellcore.svg",
       "is_featured": true
     },
     {
@@ -161,7 +161,7 @@
       "name": "Labrada",
       "origin_country": "USA",
       "description": "Sports nutrition brand recognized for Muscle Mass Gainer and Super Mass Gainer.",
-      "logo_url": "/images/brand-labrada.svg",
+      "logo_url": "/images/brands/brand-labrada.webp",
       "is_featured": true
     },
     {
@@ -169,7 +169,7 @@
       "name": "AS-IT-IS",
       "origin_country": "India",
       "description": "Single-ingredient and Atom series sports nutrition from India.",
-      "logo_url": "/images/brand-asitis.svg",
+      "logo_url": "/images/brands/brand-asitis.webp",
       "is_featured": true
     },
     {
@@ -177,7 +177,7 @@
       "name": "One Science Nutrition",
       "origin_country": "Hungary / EU",
       "description": "European whey protein and performance supplement range.",
-      "logo_url": "/images/brand-osn.svg",
+      "logo_url": "/images/brands/brand-osn.webp",
       "is_featured": false
     },
     {
@@ -185,7 +185,7 @@
       "name": "Bigmuscles Nutrition",
       "origin_country": "India",
       "description": "Indian sports supplement label offering pre-workouts and proteins.",
-      "logo_url": "/images/brand-bigmuscles.svg",
+      "logo_url": "/images/brands/brand-bigmuscles.webp",
       "is_featured": false
     },
     {
@@ -193,7 +193,7 @@
       "name": "Pure Nutrition",
       "origin_country": "India",
       "description": "Indian nutraceutical brand offering BCAAs and daily wellness formulations.",
-      "logo_url": "/images/brand-pure.svg",
+      "logo_url": "/images/brands/brand-pure.webp",
       "is_featured": false
     }
   ],

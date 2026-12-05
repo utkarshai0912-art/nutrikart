@@ -320,10 +320,41 @@ describe('NutriKart Full-Stack Platform Integration Tests', () => {
       });
     expect(createProd.status).toBe(201);
 
+    // Supabase status check + image upload validation
+    const supaStatus = await request(app)
+      .get('/api/admin/supabase/status')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(supaStatus.status).toBe(200);
+    expect(typeof supaStatus.body.configured).toBe('boolean');
+
+    const badUpload = await request(app)
+      .post('/api/admin/uploads/product-image')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        filename: 'not-image.png',
+        mimeType: 'image/png',
+        dataBase64: Buffer.from('<svg onload=alert(1)></svg>').toString('base64'),
+      });
+    expect(badUpload.status).toBe(400);
+
+    // Valid 1x1 PNG pixel
+    const tinyPngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const goodUpload = await request(app)
+      .post('/api/admin/uploads/product-image')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        filename: 'test-upload.png',
+        mimeType: 'image/png',
+        dataBase64: tinyPngBase64,
+      });
+    expect(goodUpload.status).toBe(201);
+    expect(goodUpload.body.imageUrl).toContain('/images/uploads/');
+
     const updateProd = await request(app)
       .patch(`/api/admin/products/${createProd.body.id}`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ salePriceInr: 849 });
+      .send({ salePriceInr: 849, imageUrl: goodUpload.body.imageUrl, stockQuantity: 22 });
     expect(updateProd.status).toBe(200);
 
     const delProd = await request(app)

@@ -83,18 +83,37 @@ export function BrandsPage({ brands }: { brands: Brand[] }) {
               to={`/shop?brand=${brand.slug}`}
               className="nk-card group rounded-2xl bg-white border border-black/10 p-6 hover:border-[#0C8A3E] shadow-xs transition-colors flex flex-col justify-between gap-4"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display font-extrabold text-lg text-[#050807] group-hover:text-[#064E2B]">
-                    {brand.name}
-                  </h2>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="h-14 px-3 py-2 rounded-xl bg-white border border-black/8 flex items-center justify-center">
+                    {brand.logo_url ? (
+                      <img
+                        src={brand.logo_url}
+                        alt={`${brand.name} official logo`}
+                        loading="lazy"
+                        decoding="async"
+                        width={160}
+                        height={52}
+                        className="max-h-10 max-w-[140px] w-auto h-auto object-contain"
+                      />
+                    ) : (
+                      <span className="font-display font-extrabold text-sm text-[#050807]">
+                        {brand.name}
+                      </span>
+                    )}
+                  </div>
                   {brand.origin_country && (
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#F5F7F5] border border-black/10 text-[#050807]">
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#F5F7F5] border border-black/10 text-[#050807] shrink-0">
                       {brand.origin_country}
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-[#525860] leading-relaxed">{brand.description}</p>
+                <div>
+                  <h2 className="font-display font-extrabold text-lg text-[#050807] group-hover:text-[#064E2B]">
+                    {brand.name}
+                  </h2>
+                  <p className="text-sm text-[#525860] leading-relaxed mt-1">{brand.description}</p>
+                </div>
               </div>
               <div className="pt-3 border-t border-black/8 flex items-center justify-between text-xs font-bold text-[#064E2B] tabular-nums">
                 <span>{brand.product_count ?? 0} product(s)</span>
