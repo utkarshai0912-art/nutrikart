@@ -38,14 +38,14 @@ export function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]">
       <div
-        className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-black/10"
+        className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-[#E5E5E5]"
         role="dialog"
         aria-label="Shopping cart"
       >
-        <div className="px-5 py-4 border-b border-black/10 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-[#111315]" />
-            <h2 className="font-display font-bold text-lg tabular-nums">
+            <ShoppingBag className="w-5 h-5 text-[#1E604A]" />
+            <h2 className="font-display font-bold text-lg text-[#111111] tabular-nums">
               Your Cart ({cart?.itemCount ?? 0})
             </h2>
           </div>
@@ -53,17 +53,17 @@ export function CartDrawer() {
             type="button"
             onClick={() => setDrawerOpen(false)}
             aria-label="Close cart"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-[#F6F7F5] cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-[#F7F7F7] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {cart && cart.items.length > 0 && (
-          <div className="px-5 py-3 bg-[#F6F7F5] border-b border-black/10">
-            <div className="flex items-center justify-between text-xs font-medium text-[#111315] mb-1.5">
+          <div className="px-5 py-3 bg-[#F7F7F7] border-b border-[#E5E5E5]">
+            <div className="flex items-center justify-between text-xs font-medium text-[#111111] mb-1.5">
               <span className="flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5" aria-hidden="true" />
+                <Truck className="w-3.5 h-3.5 text-[#1E604A]" aria-hidden="true" />
                 {cart.shippingPaise === 0 ? (
                   <span>Free Pan-India shipping unlocked</span>
                 ) : (
@@ -72,11 +72,11 @@ export function CartDrawer() {
                   </span>
                 )}
               </span>
-              <span className="tabular-nums text-[#525860]">{freeShippingProgress}%</span>
+              <span className="tabular-nums text-[#555555]">{freeShippingProgress}%</span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-black/10 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#E5E5E5] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#0C8A3E] transition-[width] duration-200"
+                className="h-full rounded-full bg-[#1E604A] transition-[width] duration-200"
                 style={{ width: `${cart.shippingPaise === 0 ? 100 : freeShippingProgress}%` }}
               />
             </div>
@@ -170,16 +170,16 @@ export function CartDrawer() {
         </div>
 
         {cart && cart.items.length > 0 && (
-          <div className="border-t border-black/10 p-5 space-y-4 bg-[#F6F7F5]">
+          <div className="border-t border-[#E5E5E5] p-5 space-y-4 bg-[#F7F7F7]">
             <form onSubmit={handleCoupon} className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="w-4 h-4 text-[#525860] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Tag className="w-4 h-4 text-[#555555] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="Promo code (e.g. NUTRI10)"
-                  className="w-full h-10 pl-9 pr-3 text-xs bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
+                  className="w-full h-10 pl-9 pr-3 text-xs bg-white border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#1E604A]"
                 />
               </div>
               <Button type="submit" variant="secondary" size="sm" className="!min-h-[40px]">
@@ -188,7 +188,7 @@ export function CartDrawer() {
             </form>
             {couponError && <p className="text-xs text-red-700">{couponError}</p>}
             {cart.appliedCoupon && (
-              <div className="flex items-center justify-between text-xs bg-emerald-50 text-emerald-800 px-3 py-2 rounded-xl border border-emerald-200">
+              <div className="flex items-center justify-between text-xs bg-[#EAF4F0] text-[#1E604A] px-3 py-2 rounded-lg border border-[#1E604A]/20">
                 <span>
                   Coupon <strong>{cart.appliedCoupon.code}</strong> applied
                 </span>

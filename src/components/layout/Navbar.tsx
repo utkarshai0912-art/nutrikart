@@ -2,10 +2,13 @@ import { useState } from 'react';
 import {
   Bot,
   ChevronDown,
+  ChevronRight,
   Heart,
   LayoutGrid,
+  MapPin,
   Menu,
   Search,
+  ShieldCheck,
   ShoppingBag,
   User,
   X,
@@ -16,13 +19,30 @@ import { Link, useRouter } from '../../lib/router';
 import type { Category } from '../../types';
 
 const SUBNAV_ITEMS = [
-  { label: 'Protein', to: '/shop?category=whey-protein' },
+  { label: 'Whey Protein', to: '/shop?category=whey-protein' },
   { label: 'Creatine', to: '/shop?category=creatine' },
   { label: 'Pre-Workout', to: '/shop?category=pre-workout' },
-  { label: 'Vitamins', to: '/shop?category=vitamins-wellness' },
-  { label: 'Mass Gainer', to: '/shop?category=mass-gainer' },
+  { label: 'Mass Gainers', to: '/shop?category=mass-gainer' },
+  { label: 'Vitamins & Wellness', to: '/shop?category=vitamins-wellness' },
   { label: 'Oats & Muesli', to: '/shop?category=oats-muesli' },
-  { label: 'Offers', to: '/shop?onSale=true' },
+  { label: 'Deals & Offers', to: '/shop?onSale=true' },
+];
+
+const MEGA_GOALS = [
+  { label: 'Muscle Gain', to: '/shop?goal=Muscle%20Gain' },
+  { label: 'Strength & Performance', to: '/shop?goal=Strength%20%26%20Performance' },
+  { label: 'Fat Loss & Lean', to: '/shop?goal=Fat%20Loss' },
+  { label: 'Recovery & Performance', to: '/shop?goal=Recovery%20%26%20Performance' },
+  { label: 'Immunity & Wellness', to: '/shop?goal=Immunity%20%26%20Wellness' },
+];
+
+const MEGA_BRANDS = [
+  { label: 'MuscleBlaze', to: '/shop?brand=muscleblaze' },
+  { label: 'Optimum Nutrition', to: '/shop?brand=optimum-nutrition' },
+  { label: 'Dymatize', to: '/shop?brand=dymatize' },
+  { label: 'MuscleTech', to: '/shop?brand=muscletech' },
+  { label: 'Wellcore', to: '/shop?brand=wellcore' },
+  { label: 'Pintola', to: '/shop?brand=pintola' },
 ];
 
 export function Navbar({
@@ -36,7 +56,7 @@ export function Navbar({
   const { cart, setDrawerOpen } = useCart();
   const { pathname, search, navigate } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [catMenuOpen, setCatMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleSearch = (e: React.FormEvent) => {
@@ -47,54 +67,79 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#050807] text-white border-b border-white/10">
-      {/* Main Header Row */}
-      <div className="nk-wrap h-[72px] flex items-center justify-between gap-4 lg:gap-8">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 min-h-[44px]">
-          <span className="w-9 h-9 rounded-xl bg-[#39F06A] text-[#050807] flex items-center justify-center font-display font-black text-lg tracking-tighter shadow-sm shrink-0">
-            N
-          </span>
-          <div className="leading-tight">
-            <span className="block font-display font-extrabold text-xl tracking-tight text-white">
-              NutriKart
-            </span>
-            <span className="block text-[10px] font-medium tracking-wide text-[#A7B0AA]">
-              Fuel Your Best
-            </span>
-          </div>
-        </Link>
-
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl relative">
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search for Protein, Creatine, Pre-Workout..."
-            aria-label="Search supplements"
-            className="w-full h-11 pl-5 pr-12 text-sm bg-white text-[#050807] placeholder:text-[#525860] rounded-full border border-transparent focus:outline-none focus:ring-2 focus:ring-[#39F06A]"
-          />
+    <header className="sticky top-0 z-40 bg-white text-[#111111] border-b border-[#E5E5E5] shadow-[0_2px_10px_rgba(17,17,17,0.05)]">
+      {/* Desktop Main Header Row */}
+      <div className="nk-wrap h-[64px] lg:h-[74px] flex items-center justify-between gap-4 lg:gap-6">
+        <div className="flex items-center gap-3 shrink-0">
           <button
-            type="submit"
-            aria-label="Submit search"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#050807] hover:bg-[#F5F7F5] transition-colors cursor-pointer"
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[#111111] hover:bg-[#F7F7F7] cursor-pointer"
           >
-            <Search className="w-4 h-4" />
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+
+          <Link to="/" className="flex items-center gap-2 shrink-0 min-h-[44px]">
+            <img
+              src="/images/nutrikart-logo.png"
+              alt="NutriKart Logo"
+              loading="eager"
+              decoding="async"
+              width={150}
+              height={36}
+              className="h-7 sm:h-9 w-auto object-contain"
+            />
+          </Link>
+
+          <Link
+            to="/shipping"
+            className="hidden xl:inline-flex items-center gap-1.5 pl-4 ml-2 border-l border-[#E5E5E5] text-xs text-[#555555] hover:text-[#1E604A] transition-colors"
+          >
+            <MapPin className="w-4 h-4 text-[#1E604A] shrink-0" aria-hidden="true" />
+            <div className="leading-tight">
+              <span className="block text-[10px] font-medium text-[#555555]">Delivering</span>
+              <span className="block text-xs font-bold text-[#111111]">Pan-India</span>
+            </div>
+          </Link>
+        </div>
+
+        {/* Desktop Centered Nutrabay-Style Search Bar */}
+        <form onSubmit={handleSearch} className="hidden lg:flex flex-1 max-w-2xl relative">
+          <div className="flex w-full h-11 rounded-lg border border-[#E5E5E5] bg-[#F7F7F7] focus-within:bg-white focus-within:border-[#1E604A] focus-within:shadow-[0_2px_10px_rgba(30,96,74,0.12)] overflow-hidden transition-colors">
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search for Whey Protein, Creatine, Pre-Workout, Brands..."
+              aria-label="Search supplements"
+              className="flex-1 min-w-0 h-full pl-4 pr-3 text-sm bg-transparent text-[#111111] placeholder:text-[#555555] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Submit search"
+              className="px-4 h-full bg-[#1E604A] hover:bg-[#164837] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </div>
         </form>
 
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        {/* Right Utility Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
           <Link
             to={user ? '/account' : '/login'}
             aria-label={user ? 'Account' : 'Sign in'}
-            className="hidden sm:flex items-center gap-2 px-2 py-1.5 rounded-xl text-white hover:text-[#39F06A] transition-colors"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#111111] hover:bg-[#F7F7F7] hover:text-[#1E604A] transition-colors"
           >
-            <User className="w-5 h-5" />
-            <div className="hidden lg:block leading-tight text-left">
-              <span className="block text-xs font-semibold">
-                {user ? user.fullName.split(' ')[0] : 'Account'}
+            <User className="w-5 h-5" aria-hidden="true" />
+            <div className="hidden md:block leading-tight text-left">
+              <span className="block text-[10px] font-medium text-[#555555]">
+                {user ? 'Hello,' : 'Sign In'}
               </span>
-              <span className="block text-[10px] text-[#A7B0AA]">
-                {user ? 'Profile & Orders' : 'Sign In'}
+              <span className="block text-xs font-bold">
+                {user ? user.fullName.split(' ')[0] : 'Account'}
               </span>
             </div>
           </Link>
@@ -102,92 +147,153 @@ export function Navbar({
           <Link
             to="/account?tab=wishlist"
             aria-label="Wishlist"
-            className="hidden sm:flex flex-col items-center justify-center px-2 py-1 rounded-xl text-white hover:text-[#39F06A] transition-colors"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#111111] hover:bg-[#F7F7F7] hover:text-[#1E604A] transition-colors"
           >
-            <Heart className="w-5 h-5" />
-            <span className="hidden lg:block text-[10px] text-[#A7B0AA] mt-0.5">Wishlist</span>
+            <Heart className="w-5 h-5" aria-hidden="true" />
+            <span className="hidden xl:block text-xs font-semibold">Wishlist</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Shopping cart"
-            className="relative flex flex-col items-center justify-center px-2 py-1 rounded-xl text-white hover:text-[#39F06A] transition-colors cursor-pointer"
+            className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#111111] hover:bg-[#F7F7F7] hover:text-[#1E604A] transition-colors cursor-pointer"
           >
             <div className="relative">
-              <ShoppingBag className="w-5 h-5" />
-              <span className="tabular-nums absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#39F06A] text-[#050807] text-[10px] font-extrabold flex items-center justify-center">
+              <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+              <span className="tabular-nums absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1E604A] text-white text-[10px] font-bold flex items-center justify-center">
                 {cart?.itemCount ?? 0}
               </span>
             </div>
-            <span className="hidden lg:block text-[10px] text-[#A7B0AA] mt-0.5">Cart</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-white hover:bg-white/10 cursor-pointer"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className="hidden md:block text-xs font-bold">Cart</span>
           </button>
         </div>
       </div>
 
-      {/* Category Sub-Navigation Bar */}
-      <div className="hidden lg:block bg-[#101713] border-t border-white/10">
+      {/* Mobile Nutrabay-Style Dedicated Search Bar Row */}
+      <div className="lg:hidden px-4 pb-3 bg-white">
+        <form onSubmit={handleSearch} className="flex h-10 rounded-lg border border-[#E5E5E5] bg-[#F7F7F7] focus-within:bg-white focus-within:border-[#1E604A] overflow-hidden">
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search Whey, Creatine, Brands..."
+            aria-label="Mobile supplement search"
+            className="flex-1 min-w-0 h-full pl-3.5 pr-2 text-sm bg-transparent text-[#111111] placeholder:text-[#555555] focus:outline-none"
+          />
+          <button
+            type="submit"
+            aria-label="Search supplements"
+            className="px-3.5 h-full bg-[#1E604A] text-white flex items-center justify-center cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+
+      {/* Desktop Secondary Navigation Bar + Mega Menu */}
+      <div className="hidden lg:block bg-white border-t border-[#E5E5E5] relative">
         <div className="nk-wrap h-12 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5">
             <div
               className="relative"
-              onMouseEnter={() => setCatMenuOpen(true)}
-              onMouseLeave={() => setCatMenuOpen(false)}
+              onMouseEnter={() => setMegaOpen(true)}
+              onMouseLeave={() => setMegaOpen(false)}
             >
               <button
                 type="button"
-                onClick={() => setCatMenuOpen((v) => !v)}
-                aria-expanded={catMenuOpen}
-                className="inline-flex items-center gap-2 whitespace-nowrap px-4 py-1.5 rounded-lg bg-[#0C8A3E] hover:bg-[#16C75A] hover:text-[#050807] text-white text-xs font-bold transition-colors cursor-pointer"
+                onClick={() => setMegaOpen((v) => !v)}
+                aria-expanded={megaOpen}
+                className="inline-flex items-center gap-2 whitespace-nowrap px-3.5 py-1.5 rounded-lg bg-[#1E604A] hover:bg-[#164837] text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>All Categories</span>
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
 
-              {catMenuOpen && (
-                <div className="absolute left-0 top-full pt-1.5 w-64 z-50">
-                  <div className="bg-white text-[#050807] rounded-xl shadow-2xl border border-black/10 p-2 space-y-0.5">
-                    {categories.length > 0 ? (
-                      categories.map((cat) => (
-                        <Link
-                          key={cat.id}
-                          to={`/shop?category=${cat.slug}`}
-                          onClick={() => setCatMenuOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold hover:bg-[#F5F7F5] hover:text-[#064E2B] transition-colors"
-                        >
-                          <span>{cat.name}</span>
-                          <span className="text-[11px] text-[#525860] tabular-nums">
-                            {cat.product_count ?? 0}
-                          </span>
-                        </Link>
-                      ))
-                    ) : (
-                      <Link
-                        to="/categories"
-                        onClick={() => setCatMenuOpen(false)}
-                        className="block px-3 py-2 rounded-lg text-xs font-semibold hover:bg-[#F5F7F5]"
-                      >
-                        Browse All Categories
-                      </Link>
-                    )}
-                    <div className="pt-1 mt-1 border-t border-black/10">
+              {megaOpen && (
+                <div className="absolute left-0 top-full pt-1 w-[760px] z-50">
+                  <div className="bg-white text-[#111111] rounded-xl shadow-[0_14px_38px_rgba(17,17,17,0.12)] border border-[#E5E5E5] p-6 grid grid-cols-12 gap-6">
+                    <div className="col-span-4 border-r border-[#E5E5E5] pr-4">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#1E604A] mb-3">
+                        Shop By Category
+                      </p>
+                      <ul className="space-y-1">
+                        {categories.length > 0 ? (
+                          categories.map((cat) => (
+                            <li key={cat.id}>
+                              <Link
+                                to={`/shop?category=${cat.slug}`}
+                                onClick={() => setMegaOpen(false)}
+                                className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium text-[#111111] hover:bg-[#EAF4F0] hover:text-[#1E604A] transition-colors"
+                              >
+                                <span>{cat.name}</span>
+                                <span className="text-[11px] text-[#555555] tabular-nums">
+                                  {cat.product_count ?? 0}
+                                </span>
+                              </Link>
+                            </li>
+                          ))
+                        ) : (
+                          <li>
+                            <Link
+                              to="/categories"
+                              onClick={() => setMegaOpen(false)}
+                              className="block px-2.5 py-1.5 text-xs font-medium text-[#111111] hover:text-[#1E604A]"
+                            >
+                              Browse All Categories
+                            </Link>
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+
+                    <div className="col-span-4 border-r border-[#E5E5E5] pr-4">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#1E604A] mb-3">
+                        Shop By Fitness Goal
+                      </p>
+                      <ul className="space-y-1.5">
+                        {MEGA_GOALS.map((goal) => (
+                          <li key={goal.label}>
+                            <Link
+                              to={goal.to}
+                              onClick={() => setMegaOpen(false)}
+                              className="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium text-[#111111] hover:bg-[#EAF4F0] hover:text-[#1E604A] transition-colors"
+                            >
+                              <span>{goal.label}</span>
+                              <ChevronRight className="w-3.5 h-3.5 text-[#555555]" />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="col-span-4 flex flex-col justify-between">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#1E604A] mb-3">
+                          Authorized Brands
+                        </p>
+                        <ul className="space-y-1">
+                          {MEGA_BRANDS.map((b) => (
+                            <li key={b.label}>
+                              <Link
+                                to={b.to}
+                                onClick={() => setMegaOpen(false)}
+                                className="block px-2 py-1 rounded text-xs font-medium text-[#111111] hover:bg-[#EAF4F0] hover:text-[#1E604A] transition-colors"
+                              >
+                                {b.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                       <Link
                         to="/brands"
-                        onClick={() => setCatMenuOpen(false)}
-                        className="block px-3 py-2 rounded-lg text-xs font-bold text-[#064E2B] hover:bg-[#F5F7F5]"
+                        onClick={() => setMegaOpen(false)}
+                        className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#1E604A] hover:underline"
                       >
-                        Explore All Brands →
+                        <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                        <span>View All Brands</span>
                       </Link>
                     </div>
                   </div>
@@ -203,8 +309,10 @@ export function Navbar({
                     key={item.label}
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`text-xs font-medium transition-colors whitespace-nowrap ${
-                      active ? 'text-[#39F06A] font-semibold' : 'text-neutral-200 hover:text-[#39F06A]'
+                    className={`text-xs font-semibold transition-colors whitespace-nowrap py-3 border-b-2 ${
+                      active
+                        ? 'text-[#1E604A] border-[#1E604A]'
+                        : 'text-[#111111] border-transparent hover:text-[#1E604A]'
                     }`}
                   >
                     {item.label}
@@ -213,10 +321,10 @@ export function Navbar({
               })}
               <Link
                 to="/brands"
-                className={`text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`text-xs font-semibold transition-colors whitespace-nowrap py-3 border-b-2 ${
                   pathname === '/brands'
-                    ? 'text-[#39F06A] font-semibold'
-                    : 'text-neutral-200 hover:text-[#39F06A]'
+                    ? 'text-[#1E604A] border-[#1E604A]'
+                    : 'text-[#111111] border-transparent hover:text-[#1E604A]'
                 }`}
               >
                 Brands
@@ -228,7 +336,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAI}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#39F06A] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg bg-[#EAF4F0] text-[#1E604A] hover:bg-[#1E604A] hover:text-white text-xs font-bold transition-colors cursor-pointer"
             >
               <Bot className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>AI Stack Assistant</span>
@@ -237,40 +345,30 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-white/10 bg-[#101713] px-4 py-4 space-y-3">
-          <form onSubmit={handleSearch} className="relative">
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search whey, creatine, brands..."
-              className="w-full h-11 pl-4 pr-10 text-sm bg-white text-[#050807] rounded-xl"
-            />
-            <button
-              type="submit"
-              aria-label="Submit search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#050807]"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          </form>
-
+        <div className="lg:hidden border-t border-[#E5E5E5] bg-white px-4 py-4 space-y-3 shadow-lg">
           <div className="grid grid-cols-2 gap-2">
             <Link
               to="/shop"
               onClick={() => setMobileOpen(false)}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#0C8A3E] text-white text-sm font-semibold flex items-center"
+              className="min-h-[44px] px-3.5 rounded-lg bg-[#1E604A] text-white text-xs font-bold flex items-center"
             >
               All Supplements
+            </Link>
+            <Link
+              to="/brands"
+              onClick={() => setMobileOpen(false)}
+              className="min-h-[44px] px-3.5 rounded-lg bg-[#F7F7F7] border border-[#E5E5E5] text-[#111111] text-xs font-semibold flex items-center"
+            >
+              Authorized Brands
             </Link>
             {SUBNAV_ITEMS.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] px-3.5 rounded-xl bg-[#050807] border border-white/10 text-sm font-medium text-white flex items-center"
+                className="min-h-[44px] px-3.5 rounded-lg bg-white border border-[#E5E5E5] text-xs font-medium text-[#111111] hover:border-[#1E604A] flex items-center"
               >
                 {item.label}
               </Link>
@@ -281,7 +379,7 @@ export function Navbar({
                 setMobileOpen(false);
                 onOpenAI();
               }}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#39F06A] text-[#050807] text-sm font-bold flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-lg bg-[#EAF4F0] text-[#1E604A] text-xs font-bold flex items-center gap-2 cursor-pointer"
             >
               <Bot className="w-4 h-4" />
               AI Assistant
@@ -289,17 +387,17 @@ export function Navbar({
             <Link
               to={user ? '/account' : '/login'}
               onClick={() => setMobileOpen(false)}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#050807] border border-white/10 text-white text-sm font-semibold flex items-center gap-2"
+              className="min-h-[44px] px-3.5 rounded-lg bg-[#F7F7F7] border border-[#E5E5E5] text-[#111111] text-xs font-semibold flex items-center gap-2"
             >
-              <User className="w-4 h-4 text-[#39F06A]" />
+              <User className="w-4 h-4 text-[#1E604A]" />
               {user ? 'My Account' : 'Sign In'}
             </Link>
             <Link
               to="/account?tab=wishlist"
               onClick={() => setMobileOpen(false)}
-              className="min-h-[44px] px-3.5 rounded-xl bg-[#050807] border border-white/10 text-white text-sm font-semibold flex items-center gap-2"
+              className="min-h-[44px] px-3.5 rounded-lg bg-[#F7F7F7] border border-[#E5E5E5] text-[#111111] text-xs font-semibold flex items-center gap-2"
             >
-              <Heart className="w-4 h-4 text-[#39F06A]" />
+              <Heart className="w-4 h-4 text-[#1E604A]" />
               Wishlist
             </Link>
           </div>

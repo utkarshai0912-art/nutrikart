@@ -83,19 +83,24 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   };
 
   return (
-    <div className="bg-[#F5F7F5] min-h-[75vh] py-16 flex justify-center">
+    <div className="bg-[#F7F7F7] min-h-[75vh] py-12 sm:py-16 flex justify-center">
       <div className="nk-wrap flex justify-center">
-      <div className="w-full max-w-md p-8 rounded-2xl border border-black/10 bg-white shadow-sm space-y-6">
-        <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-lg bg-[#39F06A] text-[#050807] flex items-center justify-center font-display font-black text-sm shrink-0">
-            N
-          </span>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0C8A3E]">
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-xl border border-[#E5E5E5] bg-white shadow-xs space-y-6">
+        <div className="flex items-center justify-between">
+          <img
+            src="/images/nutrikart-logo.png"
+            alt="NutriKart Logo"
+            loading="eager"
+            width={130}
+            height={30}
+            className="h-7 w-auto object-contain"
+          />
+          <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#EAF4F0] text-[#1E604A]">
             Customer Access
           </span>
         </div>
         <div>
-          <h1 className="text-2xl font-display font-extrabold text-[#111315]">
+          <h1 className="text-2xl font-display font-bold text-[#111111]">
             {resetMode
               ? 'Reset Password'
               : mode === 'login'

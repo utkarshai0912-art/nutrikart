@@ -25,133 +25,140 @@ export function CartPage() {
   }
 
   return (
-    <div className="nk-wrap py-10">
-      <h1 className="text-3xl font-display font-extrabold text-[#111315] mb-8">Shopping Cart</h1>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-4">
-          {cart.items.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl border border-black/10 bg-white"
-            >
-              <img
-                src={item.imageUrl}
-                alt={`${item.brandName} ${item.productName} ${item.variantTitle}`}
-                loading="lazy"
-                decoding="async"
-                width={96}
-                height={96}
-                className="w-24 h-24 rounded-lg bg-[#F6F7F5] object-contain p-2 shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold uppercase text-[#525860]">{item.brandName}</p>
-                <Link
-                  to={`/product/${item.productSlug}`}
-                  className="font-semibold text-base text-[#111315] hover:underline"
-                >
-                  {item.productName}
-                </Link>
-                <p className="text-xs text-[#525860]">
-                  {item.variantTitle} · SKU {item.sku}
-                </p>
-              </div>
-              <div className="flex items-center justify-between sm:justify-end gap-4">
-                <div className="inline-flex items-center border border-black/15 rounded-lg">
+    <div className="bg-[#F7F7F7] min-h-[75vh] py-10">
+      <div className="nk-wrap">
+        <nav className="text-xs text-[#555555] flex items-center gap-2 mb-4" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-[#1E604A]">Home</Link>
+          <span>/</span>
+          <span className="text-[#111111] font-semibold">Shopping Cart</span>
+        </nav>
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#111111] mb-6">Shopping Cart</h1>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8 space-y-3">
+            {cart.items.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl border border-[#E5E5E5] bg-white"
+              >
+                <img
+                  src={item.imageUrl}
+                  alt={`${item.brandName} ${item.productName} ${item.variantTitle}`}
+                  loading="lazy"
+                  decoding="async"
+                  width={96}
+                  height={96}
+                  className="w-24 h-24 rounded-lg bg-[#FAFAFA] border border-[#E5E5E5] object-contain p-2 shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold uppercase text-[#1E604A]">{item.brandName}</p>
+                  <Link
+                    to={`/product/${item.productSlug}`}
+                    className="font-bold text-base text-[#111111] hover:text-[#1E604A]"
+                  >
+                    {item.productName}
+                  </Link>
+                  <p className="text-xs text-[#555555] mt-0.5">
+                    {item.variantTitle} · SKU {item.sku}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between sm:justify-end gap-4">
+                  <div className="inline-flex items-center border border-[#E5E5E5] rounded-lg bg-white">
+                    <button
+                      type="button"
+                      onClick={() => void updateItem(item.id, item.quantity - 1)}
+                      className="p-2 hover:bg-[#F7F7F7] cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-3 text-sm font-semibold tabular-nums">{item.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => void updateItem(item.id, item.quantity + 1)}
+                      className="p-2 hover:bg-[#F7F7F7] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <span className="font-bold text-base text-[#111111] w-24 text-right tabular-nums">
+                    {formatInr(item.lineTotalPaise)}
+                  </span>
                   <button
                     type="button"
-                    onClick={() => void updateItem(item.id, item.quantity - 1)}
-                    className="p-2 hover:bg-[#F6F7F5] cursor-pointer"
+                    aria-label={`Remove ${item.productName}`}
+                    onClick={() => void removeItem(item.id)}
+                    className="p-2 text-[#555555] hover:text-[#111111] cursor-pointer"
                   >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="px-3 text-sm font-semibold">{item.quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => void updateItem(item.id, item.quantity + 1)}
-                    className="p-2 hover:bg-[#F6F7F5] cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-                <span className="font-bold text-base w-24 text-right tabular-nums">
-                  {formatInr(item.lineTotalPaise)}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Remove ${item.productName}`}
-                  onClick={() => void removeItem(item.id)}
-                  className="p-2 text-[#525860] hover:text-red-600 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </div>
-            </div>
-          ))}
-        </div>
-
-        <aside className="lg:col-span-4 bg-[#F6F7F5] border border-black/10 rounded-2xl p-6 h-fit space-y-4">
-          <h2 className="font-display font-bold text-lg">Order Summary</h2>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setErr(null);
-              try {
-                await applyCoupon(coupon);
-                setCoupon('');
-              } catch (ex) {
-                setErr(ex instanceof Error ? ex.message : 'Coupon invalid');
-              }
-            }}
-            className="flex gap-2"
-          >
-            <input
-              type="text"
-              placeholder="Discount code (NUTRI10)"
-              value={coupon}
-              onChange={(e) => setCoupon(e.target.value)}
-              className="flex-1 px-3 py-2 text-sm bg-white border border-black/10 rounded-lg"
-            />
-            <Button type="submit" variant="secondary" size="sm">
-              Apply
-            </Button>
-          </form>
-          {err && <p className="text-xs text-red-600">{err}</p>}
-          {cart.appliedCoupon && (
-            <div className="flex justify-between text-xs bg-emerald-50 text-emerald-800 px-3 py-2 rounded-lg">
-              <span>{cart.appliedCoupon.code} applied</span>
-              <button type="button" onClick={() => void removeCoupon()} className="underline">
-                Remove
-              </button>
-            </div>
-          )}
-
-          <div className="space-y-2 text-sm pt-2 border-t border-black/10">
-            <div className="flex justify-between">
-              <span className="text-[#525860]">Subtotal</span>
-              <span className="font-semibold">{formatInr(cart.subtotalPaise)}</span>
-            </div>
-            {cart.discountPaise > 0 && (
-              <div className="flex justify-between text-emerald-800">
-                <span>Discount</span>
-                <span>-{formatInr(cart.discountPaise)}</span>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <span className="text-[#525860]">Standard Shipping</span>
-              <span className="font-semibold">
-                {cart.shippingPaise === 0 ? 'FREE' : formatInr(cart.shippingPaise)}
-              </span>
-            </div>
-            <div className="flex justify-between text-base font-bold pt-2 border-t border-black/10">
-              <span>Total</span>
-              <span>{formatInr(cart.totalPaise)}</span>
-            </div>
+            ))}
           </div>
 
-          <Button className="w-full" size="lg" onClick={() => navigate('/checkout')}>
-            Proceed to Checkout
-          </Button>
-        </aside>
+          <aside className="lg:col-span-4 bg-white border border-[#E5E5E5] rounded-xl p-6 h-fit space-y-4">
+            <h2 className="font-display font-bold text-lg text-[#111111]">Order Summary</h2>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setErr(null);
+                try {
+                  await applyCoupon(coupon);
+                  setCoupon('');
+                } catch (ex) {
+                  setErr(ex instanceof Error ? ex.message : 'Coupon invalid');
+                }
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                placeholder="Discount code (NUTRI10)"
+                value={coupon}
+                onChange={(e) => setCoupon(e.target.value)}
+                className="flex-1 px-3 py-2 text-sm bg-white border border-[#E5E5E5] rounded-lg focus:outline-none focus:border-[#1E604A]"
+              />
+              <Button type="submit" variant="secondary" size="sm">
+                Apply
+              </Button>
+            </form>
+            {err && <p className="text-xs text-red-700">{err}</p>}
+            {cart.appliedCoupon && (
+              <div className="flex justify-between text-xs bg-[#EAF4F0] text-[#1E604A] border border-[#1E604A]/20 px-3 py-2 rounded-lg">
+                <span>{cart.appliedCoupon.code} applied</span>
+                <button type="button" onClick={() => void removeCoupon()} className="underline font-semibold cursor-pointer">
+                  Remove
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-2 text-sm pt-2 border-t border-[#E5E5E5]">
+              <div className="flex justify-between">
+                <span className="text-[#555555]">Subtotal</span>
+                <span className="font-semibold tabular-nums">{formatInr(cart.subtotalPaise)}</span>
+              </div>
+              {cart.discountPaise > 0 && (
+                <div className="flex justify-between text-[#1E604A] font-semibold">
+                  <span>Discount</span>
+                  <span className="tabular-nums">-{formatInr(cart.discountPaise)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-[#555555]">Standard Shipping</span>
+                <span className="font-semibold tabular-nums">
+                  {cart.shippingPaise === 0 ? 'FREE' : formatInr(cart.shippingPaise)}
+                </span>
+              </div>
+              <div className="flex justify-between text-base font-bold pt-2 border-t border-[#E5E5E5] text-[#111111]">
+                <span>Total</span>
+                <span className="tabular-nums">{formatInr(cart.totalPaise)}</span>
+              </div>
+            </div>
+
+            <Button className="w-full" size="lg" onClick={() => navigate('/checkout')}>
+              Proceed to Checkout
+            </Button>
+          </aside>
+        </div>
       </div>
     </div>
   );
@@ -313,7 +320,7 @@ export function CheckoutPage() {
   if (confirmedOrder) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-5">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-[#C6F36B] text-[#111315] flex items-center justify-center">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-[#EAF4F0] text-[#1E604A] flex items-center justify-center">
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <h1 className="text-3xl font-display font-bold">Order Confirmed</h1>
@@ -382,21 +389,21 @@ export function CheckoutPage() {
 
   return (
     <div className="nk-wrap py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E5E5]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1E604A]">
             Secure Fulfillment
           </p>
-          <h1 className="text-3xl font-display font-extrabold text-[#111315] mt-1">Checkout</h1>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#111111] mt-1">Checkout</h1>
         </div>
         <ol className="flex items-center gap-2 text-xs font-semibold tabular-nums">
-          <li className="px-3 py-1.5 rounded-lg bg-[#0C8A3E] text-white">1. Delivery Address</li>
-          <span className="text-[#525860]">→</span>
-          <li className="px-3 py-1.5 rounded-lg bg-[#F5F7F5] text-[#050807] border border-black/10">
+          <li className="px-3 py-1.5 rounded-lg bg-[#1E604A] text-white">1. Delivery Address</li>
+          <span className="text-[#555555]">→</span>
+          <li className="px-3 py-1.5 rounded-lg bg-[#F7F7F7] text-[#111111] border border-[#E5E5E5]">
             2. Payment
           </li>
-          <span className="text-[#525860]">→</span>
-          <li className="px-3 py-1.5 rounded-lg bg-[#F5F7F5] text-[#525860] border border-black/10">
+          <span className="text-[#555555]">→</span>
+          <li className="px-3 py-1.5 rounded-lg bg-[#F7F7F7] text-[#555555] border border-[#E5E5E5]">
             3. Confirmed
           </li>
         </ol>
@@ -517,43 +524,43 @@ export function CheckoutPage() {
                   name="shipping"
                   checked={shippingMethod === 'standard'}
                   onChange={() => setShippingMethod('standard')}
-                  className="accent-[#111315]"
+                  className="accent-[#1E604A]"
                 />
                 <span className="text-sm font-medium">Standard Pan-India (1–3d dispatch)</span>
               </label>
-              <label className="p-3.5 rounded-xl border border-black/15 flex items-center gap-2.5 cursor-pointer">
+              <label className="p-3.5 rounded-xl border border-[#E5E5E5] flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="radio"
                   name="shipping"
                   checked={shippingMethod === 'express'}
                   onChange={() => setShippingMethod('express')}
-                  className="accent-[#111315]"
+                  className="accent-[#1E604A]"
                 />
                 <span className="text-sm font-medium">Express Air (+₹149)</span>
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <label className="p-3.5 rounded-xl border border-black/15 flex items-center gap-2.5 cursor-pointer">
+              <label className="p-3.5 rounded-xl border border-[#E5E5E5] flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="radio"
                   name="payment"
                   checked={paymentMethod === 'razorpay'}
                   onChange={() => setPaymentMethod('razorpay')}
-                  className="accent-[#111315]"
+                  className="accent-[#1E604A]"
                 />
                 <div>
-                  <p className="text-sm font-semibold">Razorpay (UPI / Cards / NetBanking)</p>
-                  <p className="text-xs text-[#525860]">Test mode with HMAC verification</p>
+                  <p className="text-sm font-semibold text-[#111111]">Razorpay (UPI / Cards / NetBanking)</p>
+                  <p className="text-xs text-[#555555]">Test mode with HMAC verification</p>
                 </div>
               </label>
-              <label className="p-3.5 rounded-xl border border-black/15 flex items-center gap-2.5 cursor-pointer">
+              <label className="p-3.5 rounded-xl border border-[#E5E5E5] flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="radio"
                   name="payment"
                   checked={paymentMethod === 'cod'}
                   onChange={() => setPaymentMethod('cod')}
-                  className="accent-[#111315]"
+                  className="accent-[#1E604A]"
                 />
                 <div>
                   <p className="text-sm font-semibold">Cash on Delivery (COD)</p>

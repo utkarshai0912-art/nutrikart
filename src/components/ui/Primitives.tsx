@@ -7,24 +7,25 @@ export function Button({
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'lime' | 'emerald' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'dark' | 'emerald' | 'lime' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
 }) {
   const base =
-    'nk-btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#16C75A] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'nk-btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E604A] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   const variants = {
-    primary: 'bg-[#0C8A3E] text-white hover:bg-[#064E2B]',
-    emerald: 'bg-[#0C8A3E] text-white hover:bg-[#064E2B]',
+    primary: 'bg-[#1E604A] text-white hover:bg-[#164837]',
+    emerald: 'bg-[#1E604A] text-white hover:bg-[#164837]',
+    lime: 'bg-[#1E604A] text-white hover:bg-[#164837]',
+    dark: 'bg-[#111111] text-white hover:bg-[#2A2A2A]',
     secondary:
-      'bg-white text-[#050807] border border-black/15 hover:border-[#064E2B] hover:bg-[#F5F7F5]',
-    lime: 'bg-[#39F06A] text-[#050807] hover:bg-[#2be05c] font-bold',
-    ghost: 'bg-transparent text-[#050807] hover:bg-[#F5F7F5]',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
+      'bg-white text-[#111111] border border-[#E5E5E5] hover:border-[#1E604A] hover:text-[#1E604A] hover:bg-[#F7F7F7]',
+    ghost: 'bg-transparent text-[#111111] hover:bg-[#F7F7F7]',
+    danger: 'bg-[#111111] text-white hover:bg-neutral-800',
   };
   const sizes = {
     sm: 'text-xs px-3.5 py-2 rounded-lg min-h-[38px]',
-    md: 'text-sm px-4.5 py-2.5 rounded-xl min-h-[44px]',
-    lg: 'text-sm px-6 py-3.5 rounded-full min-h-[48px]',
+    md: 'text-sm px-5 py-2.5 rounded-lg min-h-[44px]',
+    lg: 'text-sm px-6 py-3 rounded-lg min-h-[48px]',
   };
 
   return (
@@ -39,22 +40,23 @@ export function Badge({
   className = '',
   children,
 }: {
-  tone?: 'neutral' | 'lime' | 'dark' | 'emerald' | 'success' | 'warning' | 'danger';
+  tone?: 'neutral' | 'green' | 'lime' | 'dark' | 'emerald' | 'success' | 'warning' | 'danger';
   className?: string;
   children: React.ReactNode;
 }) {
   const tones = {
-    neutral: 'bg-[#F5F7F5] text-[#050807] border border-black/10',
-    lime: 'bg-[#39F06A] text-[#050807]',
-    emerald: 'bg-[#0C8A3E] text-white',
-    dark: 'bg-[#050807] text-white',
-    success: 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-    warning: 'bg-amber-50 text-amber-900 border border-amber-200',
-    danger: 'bg-red-50 text-red-700 border border-red-200',
+    neutral: 'bg-[#F7F7F7] text-[#111111] border border-[#E5E5E5]',
+    green: 'bg-[#1E604A] text-white',
+    emerald: 'bg-[#1E604A] text-white',
+    lime: 'bg-[#EAF4F0] text-[#1E604A] border border-[#1E604A]/20',
+    dark: 'bg-[#111111] text-white',
+    success: 'bg-[#EAF4F0] text-[#1E604A] border border-[#1E604A]/20',
+    warning: 'bg-[#F7F7F7] text-[#111111] border border-[#111111]/20',
+    danger: 'bg-[#111111] text-white',
   };
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-tight tabular-nums ${tones[tone]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold tracking-tight tabular-nums ${tones[tone]} ${className}`}
     >
       {children}
     </span>
@@ -62,5 +64,5 @@ export function Badge({
 }
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse bg-neutral-200/80 rounded-xl ${className}`} />;
+  return <div className={`animate-pulse bg-[#EBEBEB] rounded-lg ${className}`} />;
 }

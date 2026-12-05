@@ -77,22 +77,23 @@ export function PolicyPage({
   };
 
   return (
-    <div className="nk-wrap py-12">
-      <div className="max-w-4xl space-y-6">
-      {page === 'about' && (
-        <>
-          <h1 className="text-3xl font-display font-bold">About NutriKart</h1>
-          <p className="text-neutral-700 leading-relaxed">
-            {info?.tagline ||
-              'NutriKart is an Indian health and nutrition store offering genuine Indian and imported nutraceutical products sourced from authorized distributors.'}
-          </p>
-          <p className="text-neutral-700 leading-relaxed">{info?.compliance_note}</p>
-          <div className="p-5 rounded-xl bg-[#F6F7F5] border border-black/10 text-sm space-y-1">
-            <p className="font-bold">Registered Address</p>
-            <p>{info?.address}</p>
-          </div>
-        </>
-      )}
+    <div className="bg-[#F7F7F7] min-h-[75vh] py-10 sm:py-12">
+      <div className="nk-wrap">
+        <div className="max-w-4xl bg-white border border-[#E5E5E5] rounded-xl p-6 sm:p-10 space-y-6">
+          {page === 'about' && (
+            <>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#111111]">About NutriKart</h1>
+              <p className="text-sm sm:text-base text-[#555555] leading-relaxed">
+                {info?.tagline ||
+                  'NutriKart is an Indian health and nutrition store offering genuine Indian and imported nutraceutical products sourced from authorized distributors.'}
+              </p>
+              <p className="text-sm sm:text-base text-[#555555] leading-relaxed">{info?.compliance_note}</p>
+              <div className="p-5 rounded-xl bg-[#F7F7F7] border border-[#E5E5E5] text-sm space-y-1">
+                <p className="font-bold text-[#111111]">Registered Address</p>
+                <p className="text-[#555555]">{info?.address}</p>
+              </div>
+            </>
+          )}
 
       {page === 'shipping' && (
         <>
@@ -238,9 +239,9 @@ export function PolicyPage({
           <form
             noValidate
             onSubmit={submitContact}
-            className="md:col-span-7 p-6 rounded-2xl bg-[#F6F7F5] border border-black/10 space-y-4"
+            className="md:col-span-7 p-6 rounded-xl bg-[#F7F7F7] border border-[#E5E5E5] space-y-4"
           >
-            <h2 className="font-display font-bold text-lg">Send an Inquiry</h2>
+            <h2 className="font-display font-bold text-lg text-[#111111]">Send an Inquiry</h2>
             {/* Honeypot anti-spam field */}
             <div className="sr-only" aria-hidden="true">
               <label htmlFor="contact-website">Leave this blank</label>
@@ -309,10 +310,11 @@ export function PolicyPage({
             <TurnstileWidget onToken={setCaptchaToken} />
 
             <Button type="submit">Submit Inquiry</Button>
-            {status && <p className="text-xs text-emerald-800 font-medium">{status}</p>}
+            {status && <p className="text-xs text-[#1E604A] font-semibold">{status}</p>}
           </form>
         </div>
       )}
+        </div>
       </div>
     </div>
   );

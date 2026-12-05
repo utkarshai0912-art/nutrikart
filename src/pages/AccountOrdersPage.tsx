@@ -94,15 +94,15 @@ export function AccountPage({ defaultTab }: { defaultTab?: string }) {
 
   return (
     <div className="nk-wrap py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E5E5]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#1E604A]">
             Customer Account
           </p>
-          <h1 className="text-3xl font-display font-extrabold text-[#111315] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#111111] mt-1">
             {user.fullName}
           </h1>
-          <p className="text-sm text-[#525860] mt-0.5">{user.email}</p>
+          <p className="text-sm text-[#555555] mt-0.5">{user.email}</p>
         </div>
         <Button
           variant="secondary"
@@ -126,8 +126,10 @@ export function AccountPage({ defaultTab }: { defaultTab?: string }) {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer tabular-nums ${
-              tab === id ? 'bg-[#050807] text-[#39F06A]' : 'bg-[#F5F7F5] text-[#050807] hover:bg-black/10'
+            className={`min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer tabular-nums border ${
+              tab === id
+                ? 'bg-[#1E604A] text-white border-[#1E604A]'
+                : 'bg-[#F7F7F7] text-[#111111] border-[#E5E5E5] hover:border-[#1E604A]'
             }`}
           >
             {label}

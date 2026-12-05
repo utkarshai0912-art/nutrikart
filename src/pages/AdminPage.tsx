@@ -11,17 +11,20 @@ import {
   ImagePlus,
   Layers,
   LayoutDashboard,
+  Megaphone,
   Menu,
   MessageSquare,
   Package,
   Pencil,
   Percent,
   RefreshCw,
+  ScrollText,
   Search,
   Settings,
   Shield,
   ShoppingCart,
   Tag,
+  Trash2,
   Upload,
   Users,
   X,
@@ -29,11 +32,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { formatDate, formatInr } from '../lib/format';
-import { useRouter } from '../lib/router';
+import type { HeroSlideConfig, RunningAdConfig } from '../types';
 import { Badge, Button } from '../components/ui/Primitives';
 
 type AdminSection =
   | 'overview'
+  | 'ads'
   | 'products'
   | 'categories'
   | 'brands'
@@ -46,11 +50,13 @@ type AdminSection =
   | 'reviews'
   | 'analytics'
   | 'cms'
+  | 'logs'
   | 'staff'
   | 'settings';
 
 const SECTIONS: Array<{ id: AdminSection; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'ads', label: 'Ads & Banners', icon: Megaphone },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'categories', label: 'Categories', icon: Layers },
   { id: 'brands', label: 'Brands', icon: Tag },
@@ -63,6 +69,7 @@ const SECTIONS: Array<{ id: AdminSection; label: string; icon: React.ComponentTy
   { id: 'reviews', label: 'Reviews', icon: MessageSquare },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'cms', label: 'Content Management', icon: FileText },
+  { id: 'logs', label: 'Audit & Emails', icon: ScrollText },
   { id: 'staff', label: 'Staff / Users', icon: Shield },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -212,6 +219,41 @@ export function AdminPage() {
   const [reviews, setReviews] = useState<Array<{ id: string; product_name: string; author_name: string; rating: number; body: string; is_approved: number }>>([]);
   const [staffUsers, setStaffUsers] = useState<Array<{ id: string; email: string; full_name: string; roles: string[]; is_active: number }>>([]);
   const [settings, setSettings] = useState<Record<string, Record<string, unknown>>>({});
+  const [auditLogs, setAuditLogs] = useState<Array<{ id: string; actor_email: string | null; action: string; entity_type: string; entity_id: string | null; created_at: string }>>([]);
+  const [emailOutbox, setEmailOutbox] = useState<Array<{ id: string; recipient_email: string; subject: string; status: string; created_at: string }>>([]);
+
+  // Expanded Admin Control States
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', goalTag: '' });
+  const [newBrand, setNewBrand] = useState({ name: '', originCountry: 'India', description: '', logoUrl: '', isFeatured: true });
+  const [invReason, setInvReason] = useState<'restock' | 'damage' | 'correction' | 'return_restock'>('restock');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderDrafts, setOrderDrafts] = useState<Record<string, { orderStatus: string; courierPartner: string; trackingNumber: string; refundStatus: string }>>({});
+  const [custSearch, setCustSearch] = useState('');
+  const [newKb, setNewKb] = useState({ topic: '', category: 'faq', content: '' });
+
+  // Live Storefront Running Ads & Hero Manager
+  const [annForm, setAnnForm] = useState({ enabled: true, text: '', linkText: '', linkHref: '/shop?onSale=true' });
+  const [runningAds, setRunningAds] = useState<RunningAdConfig[]>([]);
+  const [newAd, setNewAd] = useState<{ tag: string; title: string; subtitle: string; ctaText: string; ctaTo: string; imageUrl: string; placement: 'mid_banner' | 'top_strip' }>({
+    tag: 'Flash Sale',
+    title: '',
+    subtitle: '',
+    ctaText: 'Shop Offer',
+    ctaTo: '/shop?onSale=true',
+    imageUrl: '/images/real/cat-whey.webp',
+    placement: 'mid_banner',
+  });
+  const [heroSlides, setHeroSlides] = useState<HeroSlideConfig[]>([]);
+  const [newSlide, setNewSlide] = useState({
+    eyebrow: 'Authorized Supplements',
+    headline: '',
+    sub: '',
+    ctaText: 'Shop Now',
+    ctaTo: '/shop',
+    imageUrl: '/images/real/hero-athlete.webp',
+  });
+  const [shipForm, setShipForm] = useState({ freeShippingInr: '1499', standardShippingInr: '99' });
+  const [storeInfoForm, setStoreInfoForm] = useState({ tagline: '', supportEmail: 'support@nutrikart.co.in', whatsapp: '+91-9084321009', supportHours: 'Mon – Sat, 10:00 AM – 7:00 PM IST' });
 
   // Form states
   const [newProd, setNewProd] = useState({
@@ -286,9 +328,38 @@ export function AdminPage() {
       } else if (sec === 'staff') {
         const d = await apiFetch<{ users: typeof staffUsers }>('/api/admin/staff');
         setStaffUsers(d.users);
-      } else if (sec === 'cms' || sec === 'settings') {
+      } else if (sec === 'logs') {
+        const [l, e] = await Promise.all([
+          apiFetch<{ logs: typeof auditLogs }>('/api/admin/audit-logs'),
+          apiFetch<{ emails: typeof emailOutbox }>('/api/admin/email-outbox'),
+        ]);
+        setAuditLogs(l.logs);
+        setEmailOutbox(e.emails);
+      } else if (sec === 'ads' || sec === 'cms' || sec === 'settings') {
         const d = await apiFetch<{ settings: typeof settings }>('/api/admin/settings');
         setSettings(d.settings);
+        const ann = (d.settings.announcement_bar || {}) as Record<string, unknown>;
+        setAnnForm({
+          enabled: ann.enabled !== false,
+          text: String(ann.text || ''),
+          linkText: String(ann.linkText || ''),
+          linkHref: String(ann.linkHref || '/shop?onSale=true'),
+        });
+        const cmsH = (d.settings.cms_home || {}) as Record<string, unknown>;
+        setRunningAds(Array.isArray(cmsH.runningAds) ? (cmsH.runningAds as RunningAdConfig[]) : []);
+        setHeroSlides(Array.isArray(cmsH.heroSlides) ? (cmsH.heroSlides as HeroSlideConfig[]) : []);
+        const ship = (d.settings.shipping_tax || {}) as Record<string, unknown>;
+        setShipForm({
+          freeShippingInr: String(Math.round(Number(ship.freeShippingThresholdPaise ?? 149900) / 100)),
+          standardShippingInr: String(Math.round(Number(ship.standardShippingPaise ?? 9900) / 100)),
+        });
+        const stInfo = (d.settings.store_info || {}) as Record<string, unknown>;
+        setStoreInfoForm({
+          tagline: String(stInfo.tagline || ''),
+          supportEmail: String(stInfo.support_email || 'support@nutrikart.co.in'),
+          whatsapp: String(stInfo.whatsapp || '+91-9084321009'),
+          supportHours: String(stInfo.support_hours || 'Mon – Sat, 10:00 AM – 7:00 PM IST'),
+        });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load admin section');
@@ -687,6 +758,353 @@ export function AdminPage() {
                   <p className="text-xs text-[#525860]">Sales chart populates as orders are placed.</p>
                 )}
               </div>
+            </div>
+          </div>
+        )}
+
+        {section === 'ads' && (
+          <div className="space-y-6">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0C8A3E]">
+                Storefront Campaigns
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-display font-black text-[#050807] mt-1">
+                Running Ads, Promo Banners &amp; Hero Slider
+              </h1>
+            </div>
+
+            {/* Announcement Bar Live Controller */}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiFetch('/api/admin/settings/announcement_bar', {
+                  method: 'PUT',
+                  bodyJson: { value: annForm },
+                });
+                notify('Announcement ticker saved & published live.');
+                await loadSectionData('ads');
+              }}
+              className="bg-white p-5 rounded-2xl border border-black/10 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-bold text-sm text-[#050807]">Top Running Announcement Bar</h2>
+                  <p className="text-xs text-[#525860]">
+                    Controls the green top ticker bar across the entire storefront.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={annForm.enabled}
+                    onChange={(e) => setAnnForm({ ...annForm, enabled: e.target.checked })}
+                    className="accent-[#0C8A3E] w-4 h-4"
+                  />
+                  <span>Ticker Active</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input
+                  placeholder="Custom Promo Text (e.g. Flash Sale: Flat 10% OFF)"
+                  value={annForm.text}
+                  onChange={(e) => setAnnForm({ ...annForm, text: e.target.value })}
+                  className="sm:col-span-2 h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+                <input
+                  placeholder="Link CTA (e.g. Shop Sale)"
+                  value={annForm.linkText}
+                  onChange={(e) => setAnnForm({ ...annForm, linkText: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+                <input
+                  placeholder="Target Route (e.g. /shop?onSale=true)"
+                  value={annForm.linkHref}
+                  onChange={(e) => setAnnForm({ ...annForm, linkHref: e.target.value })}
+                  className="h-10 px-3 text-xs border border-black/15 rounded-xl"
+                />
+              </div>
+              <Button type="submit" variant="emerald" size="sm">
+                Save Announcement Bar
+              </Button>
+            </form>
+
+            {/* Running Ads & Promo Campaigns */}
+            <div className="bg-white p-5 rounded-2xl border border-black/10 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-bold text-sm text-[#050807]">
+                    Running Storefront Ads ({runningAds.length})
+                  </h2>
+                  <p className="text-xs text-[#525860]">
+                    Display promotional banners in the top strip or mid-page campaign showcase.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="emerald"
+                  onClick={async () => {
+                    const currentCms = (settings.cms_home || {}) as Record<string, unknown>;
+                    await apiFetch('/api/admin/settings/cms_home', {
+                      method: 'PUT',
+                      bodyJson: { value: { ...currentCms, runningAds, heroSlides } },
+                    });
+                    notify('Running ads published live to storefront.');
+                    await loadSectionData('ads');
+                  }}
+                >
+                  Publish All Ads &amp; Slides Live
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-xl bg-[#F5F7F5] border border-black/10 items-start">
+                <div className="md:col-span-3 space-y-2">
+                  <div className="aspect-square rounded-xl bg-white border border-black/10 p-2 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={newAd.imageUrl}
+                      alt="Ad banner preview"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#050807] text-[#39F06A] text-xs font-bold cursor-pointer hover:bg-[#101713]">
+                    <ImagePlus className="w-3.5 h-3.5" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Upload Ad Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void uploadImageFile(f, (url) => setNewAd((p) => ({ ...p, imageUrl: url })));
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div className="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    placeholder="Tag (e.g. Flash Sale)"
+                    value={newAd.tag}
+                    onChange={(e) => setNewAd({ ...newAd, tag: e.target.value })}
+                    className="h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                  />
+                  <input
+                    placeholder="Ad Headline"
+                    value={newAd.title}
+                    onChange={(e) => setNewAd({ ...newAd, title: e.target.value })}
+                    className="sm:col-span-2 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                  />
+                  <input
+                    placeholder="Subtitle / Offer Details"
+                    value={newAd.subtitle}
+                    onChange={(e) => setNewAd({ ...newAd, subtitle: e.target.value })}
+                    className="sm:col-span-2 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                  />
+                  <select
+                    value={newAd.placement}
+                    onChange={(e) =>
+                      setNewAd({ ...newAd, placement: e.target.value as 'mid_banner' | 'top_strip' })
+                    }
+                    className="h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                  >
+                    <option value="mid_banner">Mid-Page Promo Cards</option>
+                    <option value="top_strip">Top Strip Below Header</option>
+                  </select>
+                  <input
+                    placeholder="CTA Label (e.g. Shop Whey)"
+                    value={newAd.ctaText}
+                    onChange={(e) => setNewAd({ ...newAd, ctaText: e.target.value })}
+                    className="h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                  />
+                  <input
+                    placeholder="Target Link (e.g. /shop?category=whey-protein)"
+                    value={newAd.ctaTo}
+                    onChange={(e) => setNewAd({ ...newAd, ctaTo: e.target.value })}
+                    className="sm:col-span-2 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                  />
+                  <div className="sm:col-span-3 flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (!newAd.title.trim()) {
+                          setError('Enter an Ad Headline before adding.');
+                          return;
+                        }
+                        const created: RunningAdConfig = {
+                          id: `ad-${Date.now()}`,
+                          ...newAd,
+                          enabled: true,
+                        };
+                        setRunningAds((prev) => [created, ...prev]);
+                        setNewAd({
+                          tag: 'Featured Offer',
+                          title: '',
+                          subtitle: '',
+                          ctaText: 'Shop Offer',
+                          ctaTo: '/shop?onSale=true',
+                          imageUrl: '/images/real/cat-whey.webp',
+                          placement: 'mid_banner',
+                        });
+                        notify('Ad staged — click "Publish All Ads & Slides Live" to save.');
+                      }}
+                    >
+                      Add Running Ad
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {runningAds.map((ad) => (
+                  <div
+                    key={ad.id}
+                    className="p-3.5 rounded-xl border border-black/10 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {ad.imageUrl && (
+                        <img
+                          src={ad.imageUrl}
+                          alt={ad.title}
+                          className="w-12 h-12 rounded-lg border border-black/10 object-contain p-1 shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase text-[#0C8A3E]">
+                          {ad.placement} · {ad.tag}
+                        </p>
+                        <p className="font-bold text-xs text-[#050807] truncate">{ad.title}</p>
+                        <p className="text-[11px] text-[#525860] truncate">{ad.ctaTo}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRunningAds((prev) =>
+                            prev.map((x) => (x.id === ad.id ? { ...x, enabled: !x.enabled } : x))
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                          ad.enabled ? 'bg-emerald-100 text-emerald-900' : 'bg-neutral-200 text-neutral-700'
+                        }`}
+                      >
+                        {ad.enabled ? 'Running' : 'Paused'}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ad ${ad.title}`}
+                        onClick={() => setRunningAds((prev) => prev.filter((x) => x.id !== ad.id))}
+                        className="p-1.5 text-red-700 hover:bg-red-50 rounded cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Hero Carousel Slide Builder */}
+            <div className="bg-white p-5 rounded-2xl border border-black/10 space-y-4">
+              <h2 className="font-bold text-sm text-[#050807]">
+                Hero Carousel Slides ({heroSlides.length})
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-[#F5F7F5] border border-black/10">
+                <input
+                  placeholder="Badge Eyebrow"
+                  value={newSlide.eyebrow}
+                  onChange={(e) => setNewSlide({ ...newSlide, eyebrow: e.target.value })}
+                  className="h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                />
+                <input
+                  placeholder="Hero Headline"
+                  value={newSlide.headline}
+                  onChange={(e) => setNewSlide({ ...newSlide, headline: e.target.value })}
+                  className="sm:col-span-2 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                />
+                <input
+                  placeholder="Subheadline"
+                  value={newSlide.sub}
+                  onChange={(e) => setNewSlide({ ...newSlide, sub: e.target.value })}
+                  className="sm:col-span-2 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                />
+                <input
+                  placeholder="CTA Link (/shop)"
+                  value={newSlide.ctaTo}
+                  onChange={(e) => setNewSlide({ ...newSlide, ctaTo: e.target.value })}
+                  className="h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+                />
+                <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#050807] text-[#39F06A] text-xs font-bold cursor-pointer">
+                    <ImagePlus className="w-3.5 h-3.5" />
+                    <span>Upload Hero Background</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void uploadImageFile(f, (url) => setNewSlide((s) => ({ ...s, imageUrl: url })));
+                      }}
+                    />
+                  </label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      if (!newSlide.headline.trim()) {
+                        setError('Enter a Hero Headline.');
+                        return;
+                      }
+                      setHeroSlides((prev) => [
+                        ...prev,
+                        { id: `hero-${Date.now()}`, ...newSlide, enabled: true },
+                      ]);
+                      setNewSlide({
+                        eyebrow: 'Authorized Supplements',
+                        headline: '',
+                        sub: '',
+                        ctaText: 'Shop Now',
+                        ctaTo: '/shop',
+                        imageUrl: '/images/real/hero-athlete.webp',
+                      });
+                      notify('Hero slide added — click "Publish All Ads & Slides Live".');
+                    }}
+                  >
+                    Add Hero Slide
+                  </Button>
+                </div>
+              </div>
+              {heroSlides.map((s) => (
+                <div key={s.id} className="p-3 rounded-xl border border-black/10 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#050807] truncate">{s.headline}</p>
+                    <p className="text-[#525860] truncate">{s.eyebrow} → {s.ctaTo}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroSlides((prev) =>
+                          prev.map((x) => (x.id === s.id ? { ...x, enabled: !x.enabled } : x))
+                        )
+                      }
+                      className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                        s.enabled ? 'bg-emerald-100 text-emerald-900' : 'bg-neutral-200 text-neutral-700'
+                      }`}
+                    >
+                      {s.enabled ? 'Active' : 'Hidden'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroSlides((prev) => prev.filter((x) => x.id !== s.id))}
+                      className="text-red-700 underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -1222,8 +1640,46 @@ export function AdminPage() {
         )}
 
         {section === 'categories' && (
-          <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Categories</h1>
+          <div className="space-y-6">
+            <h1 className="text-2xl font-display font-bold">Categories Management</h1>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiFetch('/api/admin/categories', {
+                  method: 'POST',
+                  bodyJson: {
+                    name: newCategory.name,
+                    description: newCategory.description || undefined,
+                    goalTag: newCategory.goalTag || undefined,
+                  },
+                });
+                setNewCategory({ name: '', description: '', goalTag: '' });
+                notify('Category added.');
+                await loadSectionData('categories');
+              }}
+              className="bg-white p-4 rounded-xl border border-black/10 grid grid-cols-1 sm:grid-cols-4 gap-3"
+            >
+              <input
+                required
+                placeholder="Category Name (e.g. Electrolytes)"
+                value={newCategory.name}
+                onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
+                className="px-3 py-2 text-xs border border-black/15 rounded-lg"
+              />
+              <input
+                placeholder="Fitness Goal Tag (e.g. Hydration)"
+                value={newCategory.goalTag}
+                onChange={(e) => setNewCategory({ ...newCategory, goalTag: e.target.value })}
+                className="px-3 py-2 text-xs border border-black/15 rounded-lg"
+              />
+              <input
+                placeholder="Short Description"
+                value={newCategory.description}
+                onChange={(e) => setNewCategory({ ...newCategory, description: e.target.value })}
+                className="px-3 py-2 text-xs border border-black/15 rounded-lg"
+              />
+              <Button type="submit" size="sm">Create Category</Button>
+            </form>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {categories.map((c) => (
                 <div key={c.id} className="bg-white p-4 rounded-xl border border-black/10">
@@ -1236,8 +1692,61 @@ export function AdminPage() {
         )}
 
         {section === 'brands' && (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <h1 className="text-2xl font-display font-bold">Brands &amp; Official Logos</h1>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiFetch('/api/admin/brands', {
+                  method: 'POST',
+                  bodyJson: {
+                    name: newBrand.name,
+                    originCountry: newBrand.originCountry || undefined,
+                    description: newBrand.description || undefined,
+                    logoUrl: newBrand.logoUrl || undefined,
+                    isFeatured: newBrand.isFeatured,
+                  },
+                });
+                setNewBrand({ name: '', originCountry: 'India', description: '', logoUrl: '', isFeatured: true });
+                notify('Brand created.');
+                await loadSectionData('brands');
+              }}
+              className="bg-white p-4 rounded-2xl border border-black/10 grid grid-cols-1 sm:grid-cols-5 gap-3 items-center"
+            >
+              <input
+                required
+                placeholder="Brand Name"
+                value={newBrand.name}
+                onChange={(e) => setNewBrand({ ...newBrand, name: e.target.value })}
+                className="h-10 px-3 text-xs border border-black/15 rounded-lg"
+              />
+              <input
+                placeholder="Origin (India / USA)"
+                value={newBrand.originCountry}
+                onChange={(e) => setNewBrand({ ...newBrand, originCountry: e.target.value })}
+                className="h-10 px-3 text-xs border border-black/15 rounded-lg"
+              />
+              <input
+                placeholder="Description"
+                value={newBrand.description}
+                onChange={(e) => setNewBrand({ ...newBrand, description: e.target.value })}
+                className="h-10 px-3 text-xs border border-black/15 rounded-lg"
+              />
+              <label className="h-10 px-3 rounded-lg bg-[#F5F7F5] border border-black/15 flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{newBrand.logoUrl ? 'Logo Ready' : 'Upload Logo'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadImageFile(f, (url) => setNewBrand((b) => ({ ...b, logoUrl: url })));
+                  }}
+                />
+              </label>
+              <Button type="submit" size="sm">Create Brand</Button>
+            </form>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {brands.map((b) => (
                 <div key={b.id} className="bg-white p-4 rounded-2xl border border-black/10 flex flex-col justify-between gap-3">
@@ -1288,7 +1797,22 @@ export function AdminPage() {
 
         {section === 'inventory' && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold">Inventory & Stock Movements</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl font-display font-bold">Inventory &amp; Stock Movements</h1>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-semibold text-[#525860]">Adjustment Reason:</span>
+                <select
+                  value={invReason}
+                  onChange={(e) => setInvReason(e.target.value as typeof invReason)}
+                  className="px-2.5 py-1.5 bg-white border border-black/15 rounded-lg"
+                >
+                  <option value="restock">Restock</option>
+                  <option value="damage">Damage / Loss</option>
+                  <option value="correction">Manual Audit Correction</option>
+                  <option value="return_restock">Return Restock</option>
+                </select>
+              </div>
+            </div>
             <div className="bg-white rounded-xl border border-black/10 overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#F6F7F5] border-b border-black/10">
@@ -1297,43 +1821,83 @@ export function AdminPage() {
                     <th className="p-3">SKU</th>
                     <th className="p-3">On Hand</th>
                     <th className="p-3">Reserved</th>
-                    <th className="p-3">Adjust</th>
+                    <th className="p-3">Adjust Stock</th>
                   </tr>
                 </thead>
                 <tbody>
                   {inventory.items.map((it) => (
                     <tr key={it.variant_id} className="border-b border-black/5">
-                      <td className="p-3 font-semibold">{it.product_name}</td>
+                      <td className="p-3 font-semibold">{it.product_name} ({it.variant_title})</td>
                       <td className="p-3"><code>{it.sku}</code></td>
-                      <td className="p-3 font-bold">{it.stock_quantity}</td>
-                      <td className="p-3">{it.reserved_quantity}</td>
-                      <td className="p-3 flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={async () => {
-                            await apiFetch(`/api/admin/inventory/${it.variant_id}/adjust`, {
-                              method: 'POST',
-                              bodyJson: { delta: 10, notes: 'Quick restock +10' },
-                            });
-                            notify('Stock increased by 10.');
-                            await loadSectionData('inventory');
-                          }}
-                        >
-                          +10
-                        </Button>
+                      <td className="p-3 font-bold tabular-nums">{it.stock_quantity}</td>
+                      <td className="p-3 tabular-nums">{it.reserved_quantity}</td>
+                      <td className="p-3 flex flex-wrap gap-1.5">
+                        {[-5, -1, 10, 25].map((delta) => (
+                          <Button
+                            key={delta}
+                            size="sm"
+                            variant="secondary"
+                            onClick={async () => {
+                              await apiFetch(`/api/admin/inventory/${it.variant_id}/adjust`, {
+                                method: 'POST',
+                                bodyJson: { delta, reason: invReason, notes: `${invReason}: ${delta > 0 ? `+${delta}` : delta}` },
+                              });
+                              notify(`Stock adjusted (${delta > 0 ? `+${delta}` : delta}).`);
+                              await loadSectionData('inventory');
+                            }}
+                          >
+                            {delta > 0 ? `+${delta}` : delta}
+                          </Button>
+                        ))}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            <div className="bg-white rounded-xl border border-black/10 p-4 space-y-3">
+              <h2 className="font-bold text-sm">Recent Stock Movements Ledger ({inventory.movements.length})</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-[#F6F7F5] border-b border-black/10">
+                    <tr>
+                      <th className="p-2.5">Product</th>
+                      <th className="p-2.5">SKU</th>
+                      <th className="p-2.5">Delta</th>
+                      <th className="p-2.5">Reason</th>
+                      <th className="p-2.5">Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inventory.movements.slice(0, 20).map((m) => (
+                      <tr key={m.id} className="border-b border-black/5">
+                        <td className="p-2.5 font-medium">{m.product_name}</td>
+                        <td className="p-2.5"><code>{m.sku}</code></td>
+                        <td className="p-2.5 font-bold tabular-nums">{m.delta > 0 ? `+${m.delta}` : m.delta}</td>
+                        <td className="p-2.5">{m.reason}</td>
+                        <td className="p-2.5 text-[#525860]">{formatDate(m.created_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
 
         {section === 'orders' && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Orders & Fulfillment</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl font-display font-bold">Orders, Tracking &amp; Fulfillment</h1>
+              <input
+                type="search"
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                placeholder="Search order #, customer, email..."
+                className="w-full sm:w-64 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+              />
+            </div>
             <div className="bg-white rounded-xl border border-black/10 overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#F6F7F5] border-b border-black/10">
@@ -1341,39 +1905,119 @@ export function AdminPage() {
                     <th className="p-3">Order #</th>
                     <th className="p-3">Customer</th>
                     <th className="p-3">Total</th>
-                    <th className="p-3">Payment</th>
+                    <th className="p-3">Payment / Refund</th>
                     <th className="p-3">Order Status</th>
-                    <th className="p-3">Update</th>
+                    <th className="p-3">Courier &amp; Tracking</th>
+                    <th className="p-3">Save</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((o) => (
-                    <tr key={o.id} className="border-b border-black/5">
-                      <td className="p-3 font-bold">{o.order_number}</td>
-                      <td className="p-3">{o.customer_name}</td>
-                      <td className="p-3 font-bold">{formatInr(o.total_paise)}</td>
-                      <td className="p-3">{o.payment_status}</td>
-                      <td className="p-3"><Badge tone="dark">{o.order_status}</Badge></td>
-                      <td className="p-3">
-                        <select
-                          value={o.order_status}
-                          onChange={async (e) => {
-                            await apiFetch(`/api/admin/orders/${o.id}`, {
-                              method: 'PATCH',
-                              bodyJson: { orderStatus: e.target.value },
-                            });
-                            notify(`Order ${o.order_number} updated.`);
-                            await loadSectionData('orders');
-                          }}
-                          className="px-2 py-1 border border-black/15 rounded"
-                        >
-                          {['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'].map((st) => (
-                            <option key={st} value={st}>{st}</option>
-                          ))}
-                        </select>
-                      </td>
-                    </tr>
-                  ))}
+                  {orders
+                    .filter((o) => {
+                      const q = orderSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        o.order_number.toLowerCase().includes(q) ||
+                        o.customer_name.toLowerCase().includes(q) ||
+                        o.customer_email.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((o) => {
+                      const draft = orderDrafts[o.id] || {
+                        orderStatus: o.order_status,
+                        courierPartner: o.courier_partner || '',
+                        trackingNumber: o.tracking_number || '',
+                        refundStatus: o.refund_status || 'none',
+                      };
+                      return (
+                        <tr key={o.id} className="border-b border-black/5">
+                          <td className="p-3 font-bold tabular-nums">{o.order_number}</td>
+                          <td className="p-3">
+                            <p className="font-semibold">{o.customer_name}</p>
+                            <p className="text-[11px] text-[#525860]">{o.customer_email}</p>
+                          </td>
+                          <td className="p-3 font-bold tabular-nums">{formatInr(o.total_paise)}</td>
+                          <td className="p-3 space-y-1">
+                            <div><Badge tone="neutral">{o.payment_status}</Badge></div>
+                            <select
+                              value={draft.refundStatus}
+                              onChange={(e) =>
+                                setOrderDrafts((p) => ({
+                                  ...p,
+                                  [o.id]: { ...draft, refundStatus: e.target.value },
+                                }))
+                              }
+                              className="px-2 py-1 border border-black/15 rounded text-[11px]"
+                            >
+                              {['none', 'requested', 'processing', 'completed', 'rejected'].map((rs) => (
+                                <option key={rs} value={rs}>Refund: {rs}</option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="p-3">
+                            <select
+                              value={draft.orderStatus}
+                              onChange={(e) =>
+                                setOrderDrafts((p) => ({
+                                  ...p,
+                                  [o.id]: { ...draft, orderStatus: e.target.value },
+                                }))
+                              }
+                              className="px-2 py-1 border border-black/15 rounded"
+                            >
+                              {['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded'].map((st) => (
+                                <option key={st} value={st}>{st}</option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="p-3 space-y-1">
+                            <input
+                              placeholder="Courier (Delhivery / BlueDart)"
+                              value={draft.courierPartner}
+                              onChange={(e) =>
+                                setOrderDrafts((p) => ({
+                                  ...p,
+                                  [o.id]: { ...draft, courierPartner: e.target.value },
+                                }))
+                              }
+                              className="w-36 px-2 py-1 border border-black/15 rounded text-[11px] block"
+                            />
+                            <input
+                              placeholder="AWB Tracking #"
+                              value={draft.trackingNumber}
+                              onChange={(e) =>
+                                setOrderDrafts((p) => ({
+                                  ...p,
+                                  [o.id]: { ...draft, trackingNumber: e.target.value },
+                                }))
+                              }
+                              className="w-36 px-2 py-1 border border-black/15 rounded text-[11px] block"
+                            />
+                          </td>
+                          <td className="p-3">
+                            <Button
+                              size="sm"
+                              onClick={async () => {
+                                await apiFetch(`/api/admin/orders/${o.id}`, {
+                                  method: 'PATCH',
+                                  bodyJson: {
+                                    orderStatus: draft.orderStatus,
+                                    refundStatus: draft.refundStatus,
+                                    courierPartner: draft.courierPartner || undefined,
+                                    trackingNumber: draft.trackingNumber || undefined,
+                                    shipmentStatus: draft.orderStatus === 'shipped' ? 'dispatched' : draft.orderStatus === 'delivered' ? 'delivered' : undefined,
+                                  },
+                                });
+                                notify(`Order ${o.order_number} fulfillment saved.`);
+                                await loadSectionData('orders');
+                              }}
+                            >
+                              Save
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                 </tbody>
               </table>
             </div>
@@ -1382,26 +2026,61 @@ export function AdminPage() {
 
         {section === 'customers' && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-display font-bold">Customer Profiles & LTV</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl font-display font-bold">Customer Profiles &amp; Segments</h1>
+              <input
+                type="search"
+                value={custSearch}
+                onChange={(e) => setCustSearch(e.target.value)}
+                placeholder="Search customer name or email..."
+                className="w-full sm:w-64 h-10 px-3 text-xs bg-white border border-black/15 rounded-xl"
+              />
+            </div>
             <div className="bg-white rounded-xl border border-black/10 overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#F6F7F5] border-b border-black/10">
                   <tr>
                     <th className="p-3">Customer</th>
-                    <th className="p-3">Email</th>
+                    <th className="p-3">Email / Phone</th>
                     <th className="p-3">Orders</th>
                     <th className="p-3">Lifetime Value</th>
                     <th className="p-3">Segment</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {customers.map((c) => (
+                  {customers
+                    .filter((c) => {
+                      const q = custSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return c.full_name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
+                    })
+                    .map((c) => (
                     <tr key={c.id} className="border-b border-black/5">
                       <td className="p-3 font-semibold">{c.full_name}</td>
-                      <td className="p-3">{c.email}</td>
-                      <td className="p-3">{c.total_orders}</td>
-                      <td className="p-3 font-bold">{formatInr(c.lifetime_value_paise)}</td>
-                      <td className="p-3"><Badge tone="neutral">{c.status}</Badge></td>
+                      <td className="p-3">
+                        <p>{c.email}</p>
+                        {c.phone && <p className="text-[11px] text-[#525860]">{c.phone}</p>}
+                      </td>
+                      <td className="p-3 tabular-nums">{c.total_orders}</td>
+                      <td className="p-3 font-bold tabular-nums">{formatInr(c.lifetime_value_paise)}</td>
+                      <td className="p-3">
+                        <select
+                          value={c.status}
+                          onChange={async (e) => {
+                            await apiFetch(`/api/admin/customers/${c.id}`, {
+                              method: 'PATCH',
+                              bodyJson: { status: e.target.value },
+                            });
+                            notify(`Customer ${c.full_name} segment updated.`);
+                            await loadSectionData('customers');
+                          }}
+                          className="px-2 py-1 border border-black/15 rounded bg-white"
+                        >
+                          {['active', 'vip', 'at_risk', 'inactive'].map((st) => (
+                            <option key={st} value={st}>{st}</option>
+                          ))}
+                        </select>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -1566,7 +2245,7 @@ export function AdminPage() {
 
         {section === 'ai' && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold">AI Assistant & Knowledge Base</h1>
+            <h1 className="text-2xl font-display font-bold">AI Assistant &amp; Knowledge Base</h1>
             {aiData.config && (
               <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3 max-w-xl">
                 <div className="flex items-center justify-between">
@@ -1588,12 +2267,69 @@ export function AdminPage() {
                 </div>
               </div>
             )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await apiFetch('/api/admin/ai/knowledge-base', {
+                  method: 'POST',
+                  bodyJson: newKb,
+                });
+                setNewKb({ topic: '', category: 'faq', content: '' });
+                notify('Knowledge base entry saved.');
+                await loadSectionData('ai');
+              }}
+              className="bg-white p-5 rounded-xl border border-black/10 space-y-3"
+            >
+              <h2 className="font-bold text-sm">Add / Update AI Knowledge Entry</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  required
+                  placeholder="Topic (e.g. Whey Storage)"
+                  value={newKb.topic}
+                  onChange={(e) => setNewKb({ ...newKb, topic: e.target.value })}
+                  className="px-3 py-2 text-xs border border-black/15 rounded-lg"
+                />
+                <select
+                  value={newKb.category}
+                  onChange={(e) => setNewKb({ ...newKb, category: e.target.value })}
+                  className="px-3 py-2 text-xs border border-black/15 rounded-lg"
+                >
+                  {['faq', 'policy', 'authenticity', 'shipping', 'returns', 'goal_guide'].map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+                <Button type="submit" size="sm">Save Entry</Button>
+              </div>
+              <textarea
+                required
+                rows={2}
+                placeholder="Approved factual guidance returned to shoppers..."
+                value={newKb.content}
+                onChange={(e) => setNewKb({ ...newKb, content: e.target.value })}
+                className="w-full px-3 py-2 text-xs border border-black/15 rounded-lg"
+              />
+            </form>
+
             <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3">
               <h2 className="font-bold text-sm">Knowledge Base Entries ({aiData.knowledgeBase.length})</h2>
               {aiData.knowledgeBase.map((k) => (
                 <div key={k.id} className="p-3 rounded-lg bg-[#F6F7F5] text-xs space-y-1">
                   <p className="font-bold">{k.topic} ({k.category})</p>
                   <p className="text-neutral-700">{k.content}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-white p-5 rounded-xl border border-black/10 space-y-3">
+              <h2 className="font-bold text-sm">Recent AI Conversations ({aiData.conversations.length})</h2>
+              {aiData.conversations.map((c) => (
+                <div key={c.id} className="flex items-center justify-between text-xs py-2 border-b border-black/5">
+                  <span>Conversation <code>{c.id.slice(0, 8)}</code> · {c.message_count} msgs</span>
+                  <div className="flex items-center gap-2">
+                    {c.human_handoff_requested === 1 && <Badge tone="warning">Human Handoff</Badge>}
+                    <Badge tone="neutral">{c.status}</Badge>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1709,7 +2445,26 @@ export function AdminPage() {
                     <tr key={u.id} className="border-b border-black/5">
                       <td className="p-3 font-semibold">{u.full_name}</td>
                       <td className="p-3">{u.email}</td>
-                      <td className="p-3">{u.roles.join(', ')}</td>
+                      <td className="p-3 flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-[#525860]">{u.roles.join(', ')}</span>
+                        <select
+                          aria-label={`Change role for ${u.email}`}
+                          value={u.roles[0] || 'customer'}
+                          onChange={async (e) => {
+                            await apiFetch(`/api/admin/staff/${u.id}/roles`, {
+                              method: 'PATCH',
+                              bodyJson: { roles: [e.target.value] },
+                            });
+                            notify(`Updated role for ${u.email}.`);
+                            await loadSectionData('staff');
+                          }}
+                          className="px-2 py-1 border border-black/15 rounded bg-white text-[11px]"
+                        >
+                          {['super_admin', 'admin', 'crm_staff', 'order_manager'].map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          ))}
+                        </select>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -1718,11 +2473,154 @@ export function AdminPage() {
           </div>
         )}
 
+        {section === 'logs' && (
+          <div className="space-y-6">
+            <h1 className="text-2xl font-display font-bold">Audit Logs &amp; Email Outbox</h1>
+            <div className="bg-white rounded-xl border border-black/10 p-4 space-y-3">
+              <h2 className="font-bold text-sm">Staff Audit Trail ({auditLogs.length})</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-[#F6F7F5] border-b border-black/10">
+                    <tr>
+                      <th className="p-2.5">Actor</th>
+                      <th className="p-2.5">Action</th>
+                      <th className="p-2.5">Entity</th>
+                      <th className="p-2.5">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {auditLogs.slice(0, 25).map((log) => (
+                      <tr key={log.id} className="border-b border-black/5">
+                        <td className="p-2.5 font-medium">{log.actor_email || 'system'}</td>
+                        <td className="p-2.5"><Badge tone="neutral">{log.action}</Badge></td>
+                        <td className="p-2.5">{log.entity_type} {log.entity_id ? `(${log.entity_id.slice(0, 8)})` : ''}</td>
+                        <td className="p-2.5 text-[#525860]">{formatDate(log.created_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-xl border border-black/10 p-4 space-y-3">
+              <h2 className="font-bold text-sm">Email Outbox ({emailOutbox.length})</h2>
+              {emailOutbox.length === 0 ? (
+                <p className="text-xs text-[#525860]">No outbound transactional emails logged yet.</p>
+              ) : (
+                emailOutbox.slice(0, 20).map((em) => (
+                  <div key={em.id} className="flex items-center justify-between text-xs py-2 border-b border-black/5">
+                    <div>
+                      <p className="font-bold">{em.subject}</p>
+                      <p className="text-[#525860]">To: {em.recipient_email}</p>
+                    </div>
+                    <Badge tone="neutral">{em.status}</Badge>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
         {(section === 'cms' || section === 'settings') && (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <h1 className="text-2xl font-display font-bold">
               {section === 'cms' ? 'Content Management' : 'Store Settings'}
             </h1>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await apiFetch('/api/admin/settings/shipping_tax', {
+                    method: 'PUT',
+                    bodyJson: {
+                      value: {
+                        freeShippingThresholdPaise: Math.max(0, Math.round(Number(shipForm.freeShippingInr) * 100)),
+                        standardShippingPaise: Math.max(0, Math.round(Number(shipForm.standardShippingInr) * 100)),
+                      },
+                    },
+                  });
+                  notify('Shipping settings updated.');
+                  await loadSectionData('settings');
+                }}
+                className="bg-white p-5 rounded-xl border border-black/10 space-y-3"
+              >
+                <h2 className="font-bold text-sm">Shipping Thresholds (INR)</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-[#525860] block mb-1">Free Shipping Above (INR)</label>
+                    <input
+                      type="number"
+                      value={shipForm.freeShippingInr}
+                      onChange={(e) => setShipForm({ ...shipForm, freeShippingInr: e.target.value })}
+                      className="w-full h-10 px-3 text-xs border border-black/15 rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-[#525860] block mb-1">Standard Shipping Fee (INR)</label>
+                    <input
+                      type="number"
+                      value={shipForm.standardShippingInr}
+                      onChange={(e) => setShipForm({ ...shipForm, standardShippingInr: e.target.value })}
+                      className="w-full h-10 px-3 text-xs border border-black/15 rounded-lg"
+                    />
+                  </div>
+                </div>
+                <Button type="submit" size="sm" variant="emerald">Save Shipping Config</Button>
+              </form>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const existing = (settings.store_info || {}) as Record<string, unknown>;
+                  await apiFetch('/api/admin/settings/store_info', {
+                    method: 'PUT',
+                    bodyJson: {
+                      value: {
+                        ...existing,
+                        tagline: storeInfoForm.tagline,
+                        support_email: storeInfoForm.supportEmail,
+                        whatsapp: storeInfoForm.whatsapp,
+                        support_hours: storeInfoForm.supportHours,
+                      },
+                    },
+                  });
+                  notify('Store contact info updated.');
+                  await loadSectionData('settings');
+                }}
+                className="bg-white p-5 rounded-xl border border-black/10 space-y-3"
+              >
+                <h2 className="font-bold text-sm">Store Contact &amp; Tagline</h2>
+                <input
+                  placeholder="Support Email"
+                  value={storeInfoForm.supportEmail}
+                  onChange={(e) => setStoreInfoForm({ ...storeInfoForm, supportEmail: e.target.value })}
+                  className="w-full h-9 px-3 text-xs border border-black/15 rounded-lg"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    placeholder="WhatsApp"
+                    value={storeInfoForm.whatsapp}
+                    onChange={(e) => setStoreInfoForm({ ...storeInfoForm, whatsapp: e.target.value })}
+                    className="h-9 px-3 text-xs border border-black/15 rounded-lg"
+                  />
+                  <input
+                    placeholder="Support Hours"
+                    value={storeInfoForm.supportHours}
+                    onChange={(e) => setStoreInfoForm({ ...storeInfoForm, supportHours: e.target.value })}
+                    className="h-9 px-3 text-xs border border-black/15 rounded-lg"
+                  />
+                </div>
+                <input
+                  placeholder="Store Tagline"
+                  value={storeInfoForm.tagline}
+                  onChange={(e) => setStoreInfoForm({ ...storeInfoForm, tagline: e.target.value })}
+                  className="w-full h-9 px-3 text-xs border border-black/15 rounded-lg"
+                />
+                <Button type="submit" size="sm" variant="emerald">Save Store Info</Button>
+              </form>
+            </div>
+
             {Object.entries(settings).map(([key, val]) => (
               <div key={key} className="bg-white p-4 rounded-xl border border-black/10 space-y-2">
                 <p className="font-bold text-xs uppercase tracking-wider text-[#8B9098]">{key}</p>

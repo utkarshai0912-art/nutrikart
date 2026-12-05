@@ -168,28 +168,28 @@ export function AIChatWidget({
             onOpenChange(true);
           }}
           aria-label="Open NutriKart AI Shopping Assistant"
-          className="nk-btn fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 flex items-center gap-2 px-3.5 min-h-[44px] rounded-full bg-[#050807] text-white shadow-xl border border-[#16C75A]/40 hover:bg-[#101713] hover:-translate-y-0.5 cursor-pointer"
+          className="nk-btn fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 flex items-center gap-2 px-3.5 min-h-[44px] rounded-full bg-[#111111] text-white shadow-xl border border-[#1E604A]/50 hover:bg-[#1E604A] hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
         >
-          <span className="w-7 h-7 rounded-full bg-[#39F06A] text-[#050807] flex items-center justify-center">
+          <span className="w-7 h-7 rounded-full bg-[#1E604A] text-white flex items-center justify-center shrink-0">
             <Bot className="w-4 h-4" />
           </span>
-          <span className="text-xs font-bold tracking-wide pr-1">NutriKart AI</span>
+          <span className="text-xs font-bold tracking-wide pr-1 whitespace-nowrap">NutriKart AI</span>
         </button>
       )}
 
       {open && (
         <aside
           aria-label="NutriKart AI Shopping Assistant"
-          className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[410px] h-[min(640px,calc(100vh-2rem))] bg-white border border-black/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[410px] h-[min(640px,calc(100vh-2rem))] bg-white border border-[#E5E5E5] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         >
-          <div className="bg-[#050807] text-white px-4 py-3.5 flex items-center justify-between border-b border-white/10">
+          <div className="bg-[#1E604A] text-white px-4 py-3.5 flex items-center justify-between border-b border-[#164837]">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[#39F06A] text-[#050807] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-lg bg-white text-[#1E604A] flex items-center justify-center">
                 <Bot className="w-4 h-4" />
               </span>
               <div>
                 <h2 className="text-sm font-bold leading-tight">NutriKart AI Shopping Assistant</h2>
-                <p className="text-[11px] text-[#B2B8C2]">Catalog-grounded · Dietary guidance only</p>
+                <p className="text-[11px] text-white/80">Catalog-grounded · Dietary guidance only</p>
               </div>
             </div>
             <button
@@ -287,7 +287,7 @@ export function AIChatWidget({
                           disabled={prod.stockQuantity <= 0}
                           onClick={() => void addItem(prod.defaultVariantId, 1)}
                           aria-label={`Add ${prod.name} to cart`}
-                          className="p-2 rounded-lg bg-[#111315] text-[#C6F36B] hover:bg-[#1A1D21] disabled:opacity-40 cursor-pointer"
+                          className="p-2 rounded-lg bg-[#1E604A] text-white hover:bg-[#164837] disabled:opacity-40 cursor-pointer"
                         >
                           <ShoppingBag className="w-3.5 h-3.5" />
                         </button>
@@ -415,7 +415,7 @@ export function AIChatWidget({
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#0C8A3E] text-white hover:bg-[#064E2B] disabled:opacity-40 cursor-pointer"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#1E604A] text-white hover:bg-[#164837] disabled:opacity-40 cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

@@ -70,37 +70,37 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-40 bg-[#050807] text-white border border-[#16C75A]/30 rounded-2xl p-4 sm:p-5 shadow-2xl"
+      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-40 bg-white text-[#111111] border border-[#E5E5E5] rounded-xl p-4 sm:p-5 shadow-2xl"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-[#39F06A]">
+        <div className="flex items-center gap-2 text-[#1E604A]">
           <Cookie className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <h2 className="text-sm font-bold text-white">Cookie & Privacy Preferences</h2>
+          <h2 className="text-sm font-bold text-[#111111]">Cookie &amp; Privacy Preferences</h2>
         </div>
         <button
           type="button"
           onClick={() => saveConsent(false)}
           aria-label="Dismiss with essential cookies only"
-          className="p-1 rounded-lg text-neutral-300 hover:bg-white/10 cursor-pointer"
+          className="p-1 rounded-lg text-[#555555] hover:bg-[#F7F7F7] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <p className="text-xs text-neutral-300 mt-2 leading-relaxed">
+      <p className="text-xs text-[#555555] mt-2 leading-relaxed">
         NutriKart uses essential cookies for sign-in sessions and cart persistence, plus optional
         first-party analytics to understand page load and catalog usage. See our{' '}
-        <Link to="/privacy" className="text-[#39F06A] underline underline-offset-2">
+        <Link to="/privacy" className="text-[#1E604A] font-semibold underline underline-offset-2">
           Privacy Policy
         </Link>
         .
       </p>
 
       {showDetails && (
-        <div className="mt-3 p-3 rounded-xl bg-[#1A1D21] border border-white/10 space-y-2 text-xs">
+        <div className="mt-3 p-3 rounded-lg bg-[#F7F7F7] border border-[#E5E5E5] space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <span>Essential (Auth & Cart)</span>
-            <span className="text-[#C6F36B] font-semibold">Always On</span>
+            <span>Essential (Auth &amp; Cart)</span>
+            <span className="text-[#1E604A] font-semibold">Always On</span>
           </div>
           <label className="flex items-center justify-between cursor-pointer">
             <span>First-Party Store Analytics</span>
@@ -108,20 +108,19 @@ export function CookieConsentBanner() {
               type="checkbox"
               checked={analyticsEnabled}
               onChange={(e) => setAnalyticsEnabled(e.target.checked)}
-              className="accent-[#C6F36B] w-4 h-4"
+              className="accent-[#1E604A] w-4 h-4"
             />
           </label>
         </div>
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button variant="lime" size="sm" onClick={() => saveConsent(true)}>
+        <Button variant="primary" size="sm" onClick={() => saveConsent(true)}>
           Accept All
         </Button>
         <Button
           variant="secondary"
           size="sm"
-          className="!bg-[#1A1D21] !text-white !border-white/20 hover:!border-white"
           onClick={() => saveConsent(false)}
         >
           Essential Only
@@ -130,7 +129,6 @@ export function CookieConsentBanner() {
           <Button
             variant="ghost"
             size="sm"
-            className="!text-neutral-200 hover:!bg-white/10"
             onClick={() => saveConsent(analyticsEnabled)}
           >
             Save Preferences
@@ -139,7 +137,7 @@ export function CookieConsentBanner() {
           <button
             type="button"
             onClick={() => setShowDetails(true)}
-            className="text-xs text-neutral-300 underline ml-auto cursor-pointer hover:text-white"
+            className="text-xs text-[#555555] underline ml-auto cursor-pointer hover:text-[#111111]"
           >
             Manage Preferences
           </button>

@@ -192,7 +192,7 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#111315]">
+    <div className="min-h-screen flex flex-col bg-white text-[#111111]">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>

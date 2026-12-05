@@ -1,19 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #050807;
-  --color-pine: #101713;
-  --color-forest: #064E2B;
-  --color-emerald: #16C75A;
-  --color-bright: #39F06A;
-  --color-surface: #F5F7F5;
-  /* Legacy aliases mapped to the forest-green & emerald design system */
-  --color-charcoal: #050807;
-  --color-graphite: #101713;
-  --color-lime: #39F06A;
-  --color-muted: #525860;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  /* NutriKart Brand Palette extracted from www.nutrikart.co.in + Nutrabay structural system */
+  --color-nk-bg: #FFFFFF;
+  --color-nk-surface: #F7F7F7;
+  --color-nk-text: #111111;
+  --color-nk-muted: #555555;
+  --color-nk-border: #E5E5E5;
+  --color-nk-green: #1E604A;
+  --color-nk-green-dark: #164837;
+  --color-nk-green-soft: #EAF4F0;
+
+  /* Compatibility aliases cleanly mapped to white / black / NutriKart green */
+  --color-ink: #111111;
+  --color-pine: #111111;
+  --color-forest: #1E604A;
+  --color-emerald: #1E604A;
+  --color-bright: #1E604A;
+  --color-surface: #F7F7F7;
+  --color-charcoal: #111111;
+  --color-graphite: #222222;
+  --color-muted: #555555;
+
+  --font-sans: 'Montserrat', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Montserrat', 'Inter', system-ui, sans-serif;
 }
 
 :root {
@@ -27,13 +37,13 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: #050807;
-    background-color: #ffffff;
+    color: #111111;
+    background-color: #FFFFFF;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -64,8 +74,8 @@
 
 @media (min-width: 1024px) {
   .nk-wrap {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    padding-left: 2.625rem;
+    padding-right: 2.625rem;
   }
 }
 
@@ -76,46 +86,44 @@
   top: 0.75rem;
   z-index: 100;
   padding: 0.625rem 1rem;
-  border-radius: 0.75rem;
-  background-color: #39F06A;
-  color: #050807;
+  border-radius: 0.5rem;
+  background-color: #1E604A;
+  color: #FFFFFF;
   font-size: 0.875rem;
   font-weight: 700;
 }
 
 .skip-link:focus {
   left: 1rem;
-  outline: 2px solid #050807;
+  outline: 2px solid #111111;
   outline-offset: 2px;
 }
 
-/* Hero staggered reveal */
-@keyframes nkHeroRise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Scrollbar helper for Nutrabay-style horizontal category/tab rails */
+.nk-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.nk-hero-enter {
-  animation: nkHeroRise 0.85s var(--ease-enter) var(--d, 0ms) both;
+.nk-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-/* Card & tile micro-interactions */
+/* Interactive Nutrabay-inspired card & button motion (scoped transitions only) */
 .nk-card {
-  transition: transform 160ms var(--ease-ui), border-color 160ms var(--ease-ui), box-shadow 160ms var(--ease-ui);
+  transition-property: transform, border-color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-ui);
 }
 
 .nk-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .nk-zoom {
-  transition: transform 240ms var(--ease-ui);
+  transition-property: transform;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-ui);
 }
 
 .nk-card:hover .nk-zoom,
@@ -124,27 +132,16 @@
 }
 
 .nk-btn {
-  transition: transform 90ms var(--ease-ui), background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), color 140ms var(--ease-ui);
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-ui);
 }
 
 .nk-btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
-/* Subtle emerald hero lighting aura */
-.nk-hero-bg {
-  background:
-    radial-gradient(65% 80% at 62% 52%, rgba(22, 199, 90, 0.22) 0%, rgba(6, 78, 43, 0.34) 38%, rgba(5, 8, 7, 0.96) 78%),
-    linear-gradient(125deg, #050807 0%, #071910 50%, #050807 100%);
-}
-
-.nk-stack-bg {
-  background:
-    radial-gradient(48% 95% at 50% 55%, rgba(22, 199, 90, 0.26) 0%, rgba(6, 78, 43, 0.45) 45%, #07130c 85%),
-    linear-gradient(105deg, #050807 0%, #064E2B 55%, #050807 100%);
-}
-
-/* Continuous horizontal running marquee for Top Brands & top announcement ticker */
+/* Continuous horizontal running marquee for Top Brands & Announcement strip */
 @keyframes nkMarquee {
   from {
     transform: translate3d(0, 0, 0);
@@ -159,7 +156,7 @@
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: nkMarquee var(--nk-marquee-duration, 38s) linear infinite;
+  animation: nkMarquee var(--nk-marquee-duration, 40s) linear infinite;
 }
 
 .nk-marquee-wrap:hover .nk-marquee-track,
@@ -167,13 +164,27 @@
   animation-play-state: paused;
 }
 
+/* Hero clean entrance */
+@keyframes nkHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nk-hero-enter {
+  animation: nkHeroRise 0.65s var(--ease-enter) var(--d, 0ms) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .nk-hero-enter {
-    animation: none;
-  }
+  .nk-hero-enter,
   .nk-marquee-track {
     animation: none;
   }

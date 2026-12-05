@@ -111,6 +111,29 @@ export interface CartSummary {
   appliedCoupon: { code: string; description: string | null } | null;
 }
 
+export interface HeroSlideConfig {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  sub: string;
+  ctaText: string;
+  ctaTo: string;
+  imageUrl?: string;
+  enabled: boolean;
+}
+
+export interface RunningAdConfig {
+  id: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  ctaText: string;
+  ctaTo: string;
+  imageUrl?: string;
+  placement: 'top_strip' | 'mid_banner';
+  enabled: boolean;
+}
+
 export interface StorefrontData {
   announcementBar: {
     enabled: boolean;
@@ -126,6 +149,10 @@ export interface StorefrontData {
     heroSecondaryCta: string;
     promoBannerTitle: string;
     promoBannerBody: string;
+    heroSlides?: HeroSlideConfig[];
+    runningAds?: RunningAdConfig[];
+    flashDealTitle?: string;
+    flashDealEnabled?: boolean;
   } | null;
   storeInfo: {
     name: string;
