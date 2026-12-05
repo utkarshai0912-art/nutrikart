@@ -32,7 +32,6 @@ export function ShopPage({
   const [loading, setLoading] = useState(true);
   const [mobileFilters, setMobileFilters] = useState(false);
 
-  // Sync URL query changes
   useEffect(() => {
     const p = new URLSearchParams(search);
     setQ(p.get('q') || '');
@@ -108,6 +107,26 @@ export function ShopPage({
 
   const resetAll = () => navigate('/shop');
 
+  const activeChips: Array<{ label: string; clear: () => void }> = [];
+  if (q) activeChips.push({ label: `Search: "${q}"`, clear: () => applyFilterUrl({ q: '' }) });
+  if (category) {
+    const catName = categories.find((c) => c.slug === category)?.name || category;
+    activeChips.push({ label: catName, clear: () => applyFilterUrl({ category: '' }) });
+  }
+  if (brand) {
+    const brandName = brands.find((b) => b.slug === brand)?.name || brand;
+    activeChips.push({ label: brandName, clear: () => applyFilterUrl({ brand: '' }) });
+  }
+  if (goal) activeChips.push({ label: goal, clear: () => applyFilterUrl({ goal: '' }) });
+  if (maxPrice) {
+    activeChips.push({
+      label: `Under ₹${Number(maxPrice).toLocaleString('en-IN')}`,
+      clear: () => applyFilterUrl({ maxPrice: '' }),
+    });
+  }
+  if (onSale) activeChips.push({ label: 'Active Offers', clear: () => applyFilterUrl({ onSale: false }) });
+  if (inStock) activeChips.push({ label: 'In Stock Only', clear: () => applyFilterUrl({ inStock: false }) });
+
   const filterSidebar = (
     <div className="space-y-6">
       <div>
@@ -121,7 +140,7 @@ export function ShopPage({
             value={q}
             onChange={(e) => applyFilterUrl({ q: e.target.value })}
             placeholder="Product or brand..."
-            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-black/15 rounded-lg"
+            className="w-full h-11 pl-9 pr-3 text-sm bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
           />
         </div>
       </div>
@@ -133,7 +152,7 @@ export function ShopPage({
         <select
           value={category}
           onChange={(e) => applyFilterUrl({ category: e.target.value })}
-          className="w-full px-3 py-2 text-sm bg-white border border-black/15 rounded-lg"
+          className="w-full h-11 px-3 text-sm bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
         >
           <option value="">All Categories</option>
           {categories.map((c) => (
@@ -151,7 +170,7 @@ export function ShopPage({
         <select
           value={brand}
           onChange={(e) => applyFilterUrl({ brand: e.target.value })}
-          className="w-full px-3 py-2 text-sm bg-white border border-black/15 rounded-lg"
+          className="w-full h-11 px-3 text-sm bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
         >
           <option value="">All Brands</option>
           {brands.map((b) => (
@@ -169,7 +188,7 @@ export function ShopPage({
         <select
           value={maxPrice}
           onChange={(e) => applyFilterUrl({ maxPrice: e.target.value })}
-          className="w-full px-3 py-2 text-sm bg-white border border-black/15 rounded-lg"
+          className="w-full h-11 px-3 text-sm bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
         >
           <option value="">Any Price</option>
           <option value="1000">Under ₹1,000</option>
@@ -179,22 +198,22 @@ export function ShopPage({
         </select>
       </div>
 
-      <div className="space-y-2.5 pt-2 border-t border-black/10">
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
+      <div className="space-y-3 pt-3 border-t border-black/10">
+        <label className="flex items-center gap-2.5 text-sm cursor-pointer min-h-[28px]">
           <input
             type="checkbox"
             checked={inStock}
             onChange={(e) => applyFilterUrl({ inStock: e.target.checked })}
-            className="accent-[#111315]"
+            className="accent-[#111315] w-4 h-4"
           />
           <span>In stock only</span>
         </label>
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
+        <label className="flex items-center gap-2.5 text-sm cursor-pointer min-h-[28px]">
           <input
             type="checkbox"
             checked={onSale}
             onChange={(e) => applyFilterUrl({ onSale: e.target.checked })}
-            className="accent-[#111315]"
+            className="accent-[#111315] w-4 h-4"
           />
           <span>Discounted offers</span>
         </label>
@@ -207,13 +226,16 @@ export function ShopPage({
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <div className="nk-wrap py-10 sm:py-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/10">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
+            Verified Inventory
+          </p>
+          <h1 className="text-2xl sm:text-4xl font-display font-extrabold text-[#111315] mt-1">
             {goal ? `${goal} Supplements` : onSale ? 'Active Offers' : 'Supplement Catalog'}
           </h1>
-          <p className="text-sm text-[#525860] mt-1">
+          <p className="text-sm text-[#525860] mt-1 tabular-nums">
             {total} verified listing{total === 1 ? '' : 's'} available
           </p>
         </div>
@@ -232,7 +254,7 @@ export function ShopPage({
             aria-label="Sort products"
             value={sort}
             onChange={(e) => applyFilterUrl({ sort: e.target.value })}
-            className="px-3 py-2 text-sm bg-white border border-black/15 rounded-lg"
+            className="h-11 px-3.5 text-sm font-medium bg-white border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
           >
             <option value="featured">Sort: Featured</option>
             <option value="price_asc">Price: Low to High</option>
@@ -243,11 +265,68 @@ export function ShopPage({
         </div>
       </div>
 
+      {/* Quick Budget & Category Shortcuts */}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {[
+          { label: 'All Items', active: !category && !maxPrice && !onSale, onClick: resetAll },
+          {
+            label: 'Whey Protein',
+            active: category === 'whey-protein',
+            onClick: () => applyFilterUrl({ category: category === 'whey-protein' ? '' : 'whey-protein' }),
+          },
+          {
+            label: 'Creatine',
+            active: category === 'creatine',
+            onClick: () => applyFilterUrl({ category: category === 'creatine' ? '' : 'creatine' }),
+          },
+          {
+            label: 'Under ₹1,000',
+            active: maxPrice === '1000',
+            onClick: () => applyFilterUrl({ maxPrice: maxPrice === '1000' ? '' : '1000' }),
+          },
+          {
+            label: 'Under ₹2,000',
+            active: maxPrice === '2000',
+            onClick: () => applyFilterUrl({ maxPrice: maxPrice === '2000' ? '' : '2000' }),
+          },
+        ].map((pill) => (
+          <button
+            key={pill.label}
+            type="button"
+            onClick={pill.onClick}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+              pill.active
+                ? 'bg-[#111315] text-white border-[#111315]'
+                : 'bg-[#F6F7F5] text-[#111315] border-black/10 hover:border-[#111315]'
+            }`}
+          >
+            {pill.label}
+          </button>
+        ))}
+
+        {activeChips.map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            onClick={chip.clear}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#C6F36B] text-[#111315] cursor-pointer"
+          >
+            <span>{chip.label}</span>
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+
       {mobileFilters && (
-        <div className="lg:hidden mt-4 p-4 rounded-xl bg-[#F6F7F5] border border-black/10">
-          <div className="flex justify-between items-center mb-3">
-            <span className="font-bold text-sm">Filters</span>
-            <button type="button" onClick={() => setMobileFilters(false)}>
+        <div className="lg:hidden mt-4 p-5 rounded-2xl bg-[#F6F7F5] border border-black/10">
+          <div className="flex justify-between items-center mb-4">
+            <span className="font-display font-bold text-sm">Filter Catalog</span>
+            <button
+              type="button"
+              onClick={() => setMobileFilters(false)}
+              aria-label="Close filters"
+              className="p-2"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -255,8 +334,8 @@ export function ShopPage({
         </div>
       )}
 
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <aside className="hidden lg:block lg:col-span-3 bg-[#F6F7F5] p-5 rounded-xl border border-black/10 h-fit">
+      <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <aside className="hidden lg:block lg:col-span-3 bg-[#F6F7F5] p-6 rounded-2xl border border-black/10 sticky top-[96px]">
           {filterSidebar}
         </aside>
 
@@ -264,7 +343,7 @@ export function ShopPage({
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-80" />
+                <Skeleton key={i} className="h-[380px]" />
               ))}
             </div>
           ) : products.length === 0 ? (
@@ -285,7 +364,7 @@ export function ShopPage({
                 ))}
               </div>
               {totalPages > 1 && (
-                <div className="mt-8 flex items-center justify-center gap-2">
+                <div className="mt-10 flex items-center justify-center gap-3">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -294,7 +373,7 @@ export function ShopPage({
                   >
                     Previous
                   </Button>
-                  <span className="text-xs font-semibold px-3">
+                  <span className="text-xs font-semibold px-3 tabular-nums">
                     Page {page} of {totalPages}
                   </span>
                   <Button

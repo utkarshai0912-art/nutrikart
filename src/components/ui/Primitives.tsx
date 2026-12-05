@@ -11,17 +11,17 @@ export function Button({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-semibold tracking-tight transition-[transform,background-color,border-color,box-shadow,color] duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111315] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'nk-btn inline-flex items-center justify-center gap-2 font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111315] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   const variants = {
-    primary: 'bg-[#111315] text-white hover:bg-[#1A1D21] shadow-xs',
+    primary: 'bg-[#111315] text-white hover:bg-[#1A1D21]',
     secondary: 'bg-white text-[#111315] border border-black/15 hover:border-[#111315] hover:bg-[#F6F7F5]',
-    lime: 'bg-[#C6F36B] text-[#111315] hover:bg-[#b8e858] shadow-xs',
+    lime: 'bg-[#C6F36B] text-[#111315] hover:bg-[#b8e858]',
     ghost: 'bg-transparent text-[#111315] hover:bg-[#F6F7F5]',
     danger: 'bg-red-600 text-white hover:bg-red-700',
   };
   const sizes = {
-    sm: 'text-xs px-3.5 py-2 rounded-lg min-h-[36px]',
-    md: 'text-sm px-4 py-2.5 rounded-xl min-h-[42px]',
+    sm: 'text-xs px-3.5 py-2 rounded-lg min-h-[38px]',
+    md: 'text-sm px-4.5 py-2.5 rounded-xl min-h-[44px]',
     lg: 'text-sm px-6 py-3.5 rounded-xl min-h-[48px]',
   };
 

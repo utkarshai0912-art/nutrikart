@@ -193,6 +193,9 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#111315]">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {!pathname.startsWith('/product/') && (
         <MetaTags
           title={meta.title}
@@ -203,7 +206,9 @@ function AppShell() {
       )}
       {!isAdminRoute && <AnnouncementBar data={storefront?.announcementBar || null} />}
       <Navbar onOpenAI={() => setAiOpen(true)} />
-      <main className="flex-1">{content}</main>
+      <main id="main-content" className="flex-1">
+        {content}
+      </main>
       {!isAdminRoute && <Footer />}
       <CartDrawer />
       {!isAdminRoute && <CookieConsentBanner />}

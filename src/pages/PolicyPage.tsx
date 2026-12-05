@@ -77,7 +77,8 @@ export function PolicyPage({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+    <div className="nk-wrap py-12">
+      <div className="max-w-4xl space-y-6">
       {page === 'about' && (
         <>
           <h1 className="text-3xl font-display font-bold">About NutriKart</h1>
@@ -312,6 +313,7 @@ export function PolicyPage({
           </form>
         </div>
       )}
+      </div>
     </div>
   );
 }

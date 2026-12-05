@@ -168,7 +168,7 @@ export function AIChatWidget({
             onOpenChange(true);
           }}
           aria-label="Open NutriKart AI Shopping Assistant"
-          className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#111315] text-white shadow-xl border border-white/15 hover:bg-[#1A1D21] transition-transform hover:scale-[1.02] cursor-pointer"
+          className="nk-btn fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-4 min-h-[48px] rounded-full bg-[#111315] text-white shadow-xl border border-white/15 hover:bg-[#1A1D21] hover:-translate-y-0.5 cursor-pointer"
         >
           <span className="w-7 h-7 rounded-full bg-[#C6F36B] text-[#111315] flex items-center justify-center">
             <Bot className="w-4 h-4" />
@@ -265,7 +265,7 @@ export function AIChatWidget({
                           decoding="async"
                           width={48}
                           height={48}
-                          className="w-12 h-12 rounded-lg bg-[#F6F7F5] object-contain p-1 shrink-0"
+                          className="w-12 h-12 rounded-lg bg-white border border-black/8 object-contain p-1 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <Link
@@ -277,7 +277,7 @@ export function AIChatWidget({
                           </Link>
                           <p className="text-[11px] text-[#525860]">
                             {prod.brandName} · {prod.sizeLabel} ·{' '}
-                            <strong className="text-[#111315]">
+                            <strong className="text-[#111315] tabular-nums">
                               {formatInr(prod.salePricePaise)}
                             </strong>
                           </p>
@@ -409,13 +409,13 @@ export function AIChatWidget({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about protein, budget, or orders..."
               aria-label="Message AI assistant"
-              className="flex-1 px-3 py-2 text-xs bg-[#F6F7F5] border border-black/10 rounded-lg focus:outline-none focus:border-[#111315]"
+              className="flex-1 h-10 px-3.5 text-xs bg-[#F6F7F5] border border-black/10 rounded-xl focus:outline-none focus:bg-white focus:border-[#111315]"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="p-2.5 rounded-lg bg-[#111315] text-[#C6F36B] hover:bg-[#1A1D21] disabled:opacity-40 cursor-pointer"
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#111315] text-[#C6F36B] hover:bg-[#1A1D21] disabled:opacity-40 cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

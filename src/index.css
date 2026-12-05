@@ -11,12 +11,19 @@
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 
+:root {
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color: #111315;
+    background-color: #ffffff;
   }
 
   h1, h2, h3, .font-display {
@@ -32,4 +39,134 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.nk-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .nk-wrap {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nk-wrap {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background-color: #C6F36B;
+  color: #111315;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  outline: 2px solid #111315;
+  outline-offset: 2px;
+}
+
+/* Layer 1: Staggered hero entrance (plays once on mount, clean rest state) */
+@keyframes nkHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nk-hero-enter {
+  animation: nkHeroRise 0.85s var(--ease-enter) var(--d, 0ms) both;
+}
+
+/* Layer 3: Interactive card lift + crisp studio image scale */
+.nk-card {
+  transition: transform 150ms var(--ease-ui), border-color 150ms var(--ease-ui), box-shadow 150ms var(--ease-ui);
+}
+
+.nk-card:hover {
+  transform: translateY(-2px);
+}
+
+.nk-zoom {
+  transition: transform 240ms var(--ease-ui);
+}
+
+.nk-card:hover .nk-zoom,
+.nk-tile:hover .nk-zoom {
+  transform: scale(1.03);
+}
+
+/* Tactile press feedback */
+.nk-btn {
+  transition: transform 90ms var(--ease-ui), background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), color 140ms var(--ease-ui);
+}
+
+.nk-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Animated hairline link underline */
+.nk-link {
+  position: relative;
+}
+
+.nk-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 160ms var(--ease-ui);
+}
+
+.nk-link:hover::after,
+.nk-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .nk-hero-enter {
+    animation: none;
+  }
+  .nk-card,
+  .nk-zoom,
+  .nk-btn,
+  .nk-link::after {
+    transition: none;
+  }
+  .nk-card:hover,
+  .nk-card:hover .nk-zoom,
+  .nk-tile:hover .nk-zoom,
+  .nk-btn:active:not(:disabled) {
+    transform: none;
+  }
 }

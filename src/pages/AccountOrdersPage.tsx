@@ -93,11 +93,16 @@ export function AccountPage({ defaultTab }: { defaultTab?: string }) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div className="nk-wrap py-10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/10">
         <div>
-          <h1 className="text-3xl font-display font-bold">{user.fullName}</h1>
-          <p className="text-sm text-[#525860]">{user.email}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
+            Customer Account
+          </p>
+          <h1 className="text-3xl font-display font-extrabold text-[#111315] mt-1">
+            {user.fullName}
+          </h1>
+          <p className="text-sm text-[#525860] mt-0.5">{user.email}</p>
         </div>
         <Button
           variant="secondary"
@@ -121,8 +126,8 @@ export function AccountPage({ defaultTab }: { defaultTab?: string }) {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer ${
-              tab === id ? 'bg-[#111315] text-white' : 'bg-[#F6F7F5] text-[#111315]'
+            className={`min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer tabular-nums ${
+              tab === id ? 'bg-[#111315] text-white' : 'bg-[#F6F7F5] text-[#111315] hover:bg-black/10'
             }`}
           >
             {label}

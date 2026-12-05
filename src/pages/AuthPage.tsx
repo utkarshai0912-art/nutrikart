@@ -83,10 +83,18 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16">
-      <div className="p-8 rounded-2xl border border-black/15 bg-white shadow-sm space-y-6">
+    <div className="nk-wrap py-16 flex justify-center">
+      <div className="w-full max-w-md p-8 rounded-2xl border border-black/15 bg-white shadow-sm space-y-6">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-lg bg-[#111315] text-[#C6F36B] flex items-center justify-center font-display font-extrabold text-sm">
+            NK
+          </span>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#525860]">
+            Customer Access
+          </span>
+        </div>
         <div>
-          <h1 className="text-2xl font-display font-bold">
+          <h1 className="text-2xl font-display font-extrabold text-[#111315]">
             {resetMode
               ? 'Reset Password'
               : mode === 'login'
@@ -108,7 +116,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
               placeholder="Account email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-black/15 rounded-lg"
+              className="w-full h-11 px-3.5 text-sm border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
             />
             <Button type="submit" className="w-full">
               Request Reset Token
@@ -143,7 +151,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
                     aria-invalid={Boolean(fieldErrors.fullName)}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-black/15 rounded-lg"
+                    className="w-full h-11 px-3.5 text-sm border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
                   />
                   {fieldErrors.fullName && <p className="text-xs text-red-700 mt-1">{fieldErrors.fullName}</p>}
                 </div>
@@ -154,7 +162,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
                     aria-invalid={Boolean(fieldErrors.phone)}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-black/15 rounded-lg"
+                    className="w-full h-11 px-3.5 text-sm border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
                   />
                   {fieldErrors.phone && <p className="text-xs text-red-700 mt-1">{fieldErrors.phone}</p>}
                 </div>
@@ -168,7 +176,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
                 aria-invalid={Boolean(fieldErrors.email)}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-black/15 rounded-lg"
+                className="w-full h-11 px-3.5 text-sm border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
               />
               {fieldErrors.email && <p className="text-xs text-red-700 mt-1">{fieldErrors.email}</p>}
             </div>
@@ -180,7 +188,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
                 aria-invalid={Boolean(fieldErrors.password)}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-black/15 rounded-lg"
+                className="w-full h-11 px-3.5 text-sm border border-black/15 rounded-xl focus:outline-none focus:border-[#111315]"
               />
               {fieldErrors.password && <p className="text-xs text-red-700 mt-1">{fieldErrors.password}</p>}
             </div>

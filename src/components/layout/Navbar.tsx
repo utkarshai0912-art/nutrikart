@@ -7,7 +7,7 @@ import { Link, useRouter } from '../../lib/router';
 export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
   const { user, hasStaffAccess } = useAuth();
   const { cart, setDrawerOpen } = useCart();
-  const { pathname, navigate } = useRouter();
+  const { pathname, search, navigate } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -26,12 +26,19 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
     { label: 'Offers', to: '/shop?onSale=true' },
   ];
 
+  const isNavActive = (to: string) => {
+    if (to.includes('?')) {
+      return `${pathname}${search}` === to;
+    }
+    return pathname === to && !search.includes('onSale=true');
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-black/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="w-8 h-8 rounded-lg bg-[#111315] text-[#C6F36B] flex items-center justify-center font-display font-extrabold text-sm">
+    <header className="sticky top-0 z-40 bg-white border-b border-black/10">
+      <div className="nk-wrap h-[72px] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 min-h-[44px]">
+            <span className="w-8 h-8 rounded-lg bg-[#111315] text-[#C6F36B] flex items-center justify-center font-display font-extrabold text-sm tracking-tight">
               NK
             </span>
             <span className="font-display font-extrabold text-lg tracking-tight text-[#111315]">
@@ -39,17 +46,16 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
+          <nav className="hidden lg:flex items-center gap-6" aria-label="Primary">
             {navLinks.map((item) => {
-              const active = pathname === item.to;
+              const active = isNavActive(item.to);
               return (
                 <Link
                   key={item.label}
                   to={item.to}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#111315] text-white'
-                      : 'text-[#111315]/80 hover:bg-[#F6F7F5] hover:text-[#111315]'
+                  aria-current={active ? 'page' : undefined}
+                  className={`nk-link py-2 text-sm font-semibold tracking-tight transition-colors ${
+                    active ? 'text-[#111315]' : 'text-[#525860] hover:text-[#111315]'
                   }`}
                 >
                   {item.label}
@@ -59,9 +65,9 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
           </nav>
         </div>
 
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-sm relative">
+        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xs lg:max-w-sm relative">
           <Search
-            className="w-4 h-4 text-[#525860] absolute left-3 top-1/2 -translate-y-1/2"
+            className="w-4 h-4 text-[#525860] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -70,25 +76,25 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search whey, creatine, brands..."
             aria-label="Search supplements"
-            className="w-full pl-9 pr-3 py-2 text-sm bg-[#F6F7F5] border border-black/10 rounded-lg focus:outline-none focus:border-[#111315]"
+            className="w-full h-10 pl-10 pr-3.5 text-sm bg-[#F6F7F5] border border-black/10 rounded-xl placeholder:text-[#525860] focus:outline-none focus:bg-white focus:border-[#111315] transition-colors"
           />
         </form>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={onOpenAI}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#111315] text-white text-xs font-semibold hover:bg-[#1A1D21] cursor-pointer"
+            className="nk-btn hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl bg-[#111315] text-white text-xs font-semibold hover:bg-[#1A1D21] cursor-pointer"
           >
             <Bot className="w-4 h-4 text-[#C6F36B]" aria-hidden="true" />
-            <span>AI Assistant</span>
+            <span>AI Stack</span>
           </button>
 
           <Link
             to="/admin"
-            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`hidden sm:inline-flex items-center gap-1 px-2.5 min-h-[40px] rounded-xl text-xs font-semibold transition-colors ${
               hasStaffAccess
-                ? 'bg-[#C6F36B]/40 text-[#111315] hover:bg-[#C6F36B]/70'
+                ? 'bg-[#C6F36B]/50 text-[#111315] hover:bg-[#C6F36B]'
                 : 'text-[#525860] hover:bg-[#F6F7F5] hover:text-[#111315]'
             }`}
           >
@@ -99,7 +105,7 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
           <Link
             to="/account?tab=wishlist"
             aria-label="Wishlist"
-            className="p-2 rounded-lg text-[#111315] hover:bg-[#F6F7F5]"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#111315] hover:bg-[#F6F7F5] transition-colors"
           >
             <Heart className="w-5 h-5" />
           </Link>
@@ -107,7 +113,7 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
           <Link
             to={user ? '/account' : '/login'}
             aria-label={user ? 'Account' : 'Sign in'}
-            className="p-2 rounded-lg text-[#111315] hover:bg-[#F6F7F5] flex items-center gap-1.5"
+            className="px-2 min-w-[40px] min-h-[40px] flex items-center justify-center gap-1.5 rounded-xl text-[#111315] hover:bg-[#F6F7F5] transition-colors"
           >
             <User className="w-5 h-5" />
             <span className="hidden xl:inline text-xs font-semibold">
@@ -119,11 +125,11 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Shopping cart"
-            className="relative p-2 rounded-lg text-[#111315] hover:bg-[#F6F7F5] cursor-pointer"
+            className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#111315] hover:bg-[#F6F7F5] transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-5 h-5" />
             {(cart?.itemCount ?? 0) > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C6F36B] text-[#111315] text-[11px] font-bold flex items-center justify-center border border-[#111315]">
+              <span className="tabular-nums absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C6F36B] text-[#111315] text-[10px] font-extrabold flex items-center justify-center border border-[#111315]">
                 {cart?.itemCount}
               </span>
             )}
@@ -133,7 +139,8 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
-            className="lg:hidden p-2 rounded-lg text-[#111315] hover:bg-[#F6F7F5] cursor-pointer"
+            aria-expanded={mobileOpen}
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#111315] hover:bg-[#F6F7F5] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -141,15 +148,15 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden border-t border-black/10 bg-white px-4 py-4 space-y-3">
+        <div className="lg:hidden border-t border-black/10 bg-white px-5 py-4 space-y-3">
           <form onSubmit={handleSearch} className="relative">
-            <Search className="w-4 h-4 text-[#525860] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#525860] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search products or brands..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-[#F6F7F5] border border-black/10 rounded-lg"
+              className="w-full h-11 pl-10 pr-3 text-sm bg-[#F6F7F5] border border-black/10 rounded-xl"
             />
           </form>
           <div className="grid grid-cols-2 gap-2">
@@ -158,7 +165,7 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
                 key={item.label}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-lg bg-[#F6F7F5] text-sm font-medium text-[#111315]"
+                className="min-h-[44px] px-3.5 rounded-xl bg-[#F6F7F5] text-sm font-semibold text-[#111315] flex items-center"
               >
                 {item.label}
               </Link>
@@ -169,16 +176,17 @@ export function Navbar({ onOpenAI }: { onOpenAI: () => void }) {
                 setMobileOpen(false);
                 onOpenAI();
               }}
-              className="px-3 py-2.5 rounded-lg bg-[#111315] text-white text-sm font-semibold flex items-center gap-2"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#111315] text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
             >
               <Bot className="w-4 h-4 text-[#C6F36B]" />
-              AI Assistant
+              AI Stack
             </button>
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}
-              className="px-3 py-2.5 rounded-lg bg-[#C6F36B] text-[#111315] text-sm font-semibold"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#C6F36B] text-[#111315] text-sm font-semibold flex items-center gap-1.5"
             >
+              <ShieldCheck className="w-4 h-4" />
               Admin Panel
             </Link>
           </div>

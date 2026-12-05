@@ -288,14 +288,14 @@ export function AdminPage() {
 
   if (!user || !hasStaffAccess) {
     return (
-      <div className="min-h-[75vh] bg-[#F6F7F5] flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md bg-white border border-black/15 rounded-2xl p-7 sm:p-8 shadow-sm space-y-6">
+      <div className="min-h-[82vh] bg-[#111315] flex items-center justify-center px-4 py-16">
+        <div className="w-full max-w-md bg-white border border-white/15 rounded-2xl p-7 sm:p-8 shadow-2xl space-y-6">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#111315] text-[#C6F36B] flex items-center justify-center">
+            <span className="w-11 h-11 rounded-xl bg-[#111315] text-[#C6F36B] flex items-center justify-center shrink-0">
               <Shield className="w-5 h-5" />
             </span>
             <div>
-              <h1 className="text-xl font-display font-bold text-[#111315]">
+              <h1 className="text-xl font-display font-extrabold text-[#111315]">
                 NutriKart Staff &amp; Admin Portal
               </h1>
               <p className="text-xs text-[#525860]">
@@ -335,7 +335,7 @@ export function AdminPage() {
                   value={staffEmail}
                   onChange={(e) => setStaffEmail(e.target.value)}
                   placeholder="admin@nutrikart.co.in"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl"
+                  className="w-full h-11 px-3.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl focus:outline-none focus:bg-white focus:border-[#111315]"
                 />
               </div>
               <div>
@@ -348,7 +348,7 @@ export function AdminPage() {
                   value={staffPassword}
                   onChange={(e) => setStaffPassword(e.target.value)}
                   placeholder="Enter staff password"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl"
+                  className="w-full h-11 px-3.5 text-sm bg-[#F6F7F5] border border-black/15 rounded-xl focus:outline-none focus:bg-white focus:border-[#111315]"
                 />
               </div>
               {loginError && (
@@ -413,7 +413,7 @@ export function AdminPage() {
                 setSection(s.id);
                 setMobileNav(false);
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#C6F36B] text-[#111315]'
                   : 'text-neutral-300 hover:bg-white/10 hover:text-white'
@@ -442,7 +442,17 @@ export function AdminPage() {
 
         {section === 'overview' && overview && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold">Executive Overview</h1>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
+                  Operations Console
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-[#111315] mt-1">
+                  Executive Overview
+                </h1>
+              </div>
+              <Badge tone="lime">{user.roles[0]}</Badge>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
               {[
                 ['Total Revenue', formatInr(overview.metrics.totalRevenuePaise)],
@@ -454,9 +464,9 @@ export function AdminPage() {
                 ['CRM Leads', String(overview.metrics.crm.totalLeads)],
                 ['Lead Conversion', `${overview.metrics.crm.conversionRate}%`],
               ].map(([label, val]) => (
-                <div key={label} className="bg-white p-4 rounded-xl border border-black/10 shadow-2xs">
-                  <p className="text-xs text-[#525860] font-medium">{label}</p>
-                  <p className="text-xl font-display font-bold mt-1 text-[#111315]">{val}</p>
+                <div key={label} className="bg-white p-5 rounded-2xl border border-black/10">
+                  <p className="text-xs text-[#525860] font-semibold uppercase tracking-wider">{label}</p>
+                  <p className="text-2xl font-display font-extrabold mt-1.5 text-[#111315]">{val}</p>
                 </div>
               ))}
             </div>

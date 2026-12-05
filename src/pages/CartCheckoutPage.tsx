@@ -25,8 +25,8 @@ export function CartPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="text-3xl font-display font-bold mb-8">Shopping Cart</h1>
+    <div className="nk-wrap py-10">
+      <h1 className="text-3xl font-display font-extrabold text-[#111315] mb-8">Shopping Cart</h1>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-4">
           {cart.items.map((item) => (
@@ -73,7 +73,7 @@ export function CartPage() {
                     <Plus className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <span className="font-bold text-base w-24 text-right">
+                <span className="font-bold text-base w-24 text-right tabular-nums">
                   {formatInr(item.lineTotalPaise)}
                 </span>
                 <button
@@ -381,8 +381,26 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="text-3xl font-display font-bold mb-8">Checkout</h1>
+    <div className="nk-wrap py-10 space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-black/10">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#525860]">
+            Secure Fulfillment
+          </p>
+          <h1 className="text-3xl font-display font-extrabold text-[#111315] mt-1">Checkout</h1>
+        </div>
+        <ol className="flex items-center gap-2 text-xs font-semibold tabular-nums">
+          <li className="px-3 py-1.5 rounded-lg bg-[#111315] text-white">1. Delivery Address</li>
+          <span className="text-[#525860]">→</span>
+          <li className="px-3 py-1.5 rounded-lg bg-[#F6F7F5] text-[#111315] border border-black/10">
+            2. Payment
+          </li>
+          <span className="text-[#525860]">→</span>
+          <li className="px-3 py-1.5 rounded-lg bg-[#F6F7F5] text-[#525860] border border-black/10">
+            3. Confirmed
+          </li>
+        </ol>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <form noValidate onSubmit={handleCheckout} className="lg:col-span-7 space-y-6">
           <div className="p-6 rounded-2xl border border-black/10 bg-white space-y-4">
